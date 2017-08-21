@@ -35,6 +35,31 @@ The class is defined in the pycrate_core/charpy.py file.
     81
     >>> c._cur # 12 + 12 + 27
     47
+    >>> c.get_bytes(38) # returns the buffer corresponding to the next 38 bits (zeroing last bits of the last byte)
+    '\xb9\x900\x900'
+    >>> c.get_bitlist(6) # returns the list of next 0 or 1
+    [0, 1, 0, 0, 1, 1]
+    >>> c.get_bytelist(22) # returns the list of next 22 bits unsigned byte value (zeroing last bits of the last byte)
+    [171, 51, 48]
+    >>> c.len_bit()
+    15
+    >>> c._cur
+    113
+    >>> c.get_uint(32) # this raises as there is only 15 remaining bits available from the original buffer
+    
+    Traceback (most recent call last):
+      File "<pyshell#20>", line 1, in <module>
+        c.get_uint(32)
+      File "C:\Python27\lib\site-packages\pycrate-0.1.0-py2.7.egg\pycrate_core\charpy.py", line 797, in get_uint
+        .format(bitlen, self._len_bit-self._cur)))
+    CharpyErr: bitlen overflow: 32, max 15
+    >>> c.rewind(17) # if no args are passed, i.e. c.rewind(), this sets the cursor to 0, reinitializing the original buffer
+    >>> c._cur
+    96
+    >>> c.len_bit()
+    32
+    >>> c.get_uint(32)
+    1717986674
 
 
 ## pack_val
