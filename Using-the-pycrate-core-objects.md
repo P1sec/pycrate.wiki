@@ -6,8 +6,36 @@
 - the Array object: repeated list of an immutable Element
 - the Sequence object: repeated list of a mutable Element
 
+
 ## Charpy
-The Charpy class enables to deal with bit strings in Python ; more specifically, it provides a simple API to consume a given bytes buffer into signed or unsigned, big or little endian, integral values, or shorter bytes buffers, providing a length in bits.
+The Charpy class enables to deal with bit strings in Python ; more specifically, it exposes a simple API to consume a given bytes buffer into signed or unsigned, big or little endian, integral values, or shorter bytes buffers, providing a length in bits.
+The class is defined in the pycrate_core/charpy.py file.
+
+    >>> from pycrate_core.charpy import Charpy
+    >>> c = Charpy(b'this is a buffer')
+    >>> c
+    charpy(b'this is a buffer')
+    >>> c.bin()
+    '01110100011010000110100101110011001000000110100101110011001000000110000100100000011000100111010101100110011001100110010101110010'
+    >>> c.hex()
+    '74686973206973206120627566666572'
+    >>> c._cur # current position of the cursor in the Charpy instance
+    0
+    >>> c.len_bit() # current length in bits of the remaining buffer
+    128
+    >>> c.get_int(12) # returns the value of a 12 bits integer
+    1862
+    >>> c
+    charpy(b"\x86\x972\x06\x972\x06\x12\x06'VffW ")
+    >>> c.get_int_le(12) # returns the value of a little endian 12 bits integer
+    -122
+    >>> c.get_uint(27) # returns the value of a 27 bits unsigned integer
+    79269940
+    >>> c.len_bit() # current length in bits of the remaining buffer (128-12-12-27)
+    81
+    >>> c._cur # 12 + 12 + 27
+    47
+
 
 ## pack_val
 The pack_val function allows to pack a list of composite values: signed or unsigned, big or little endian, integral values, or bytes buffers, specifying their length in bits. The function then returns the resulting bytes buffer after concatenating all those composite values. It is the revert part of the Charpy class.
