@@ -9,9 +9,12 @@
 
 ## Charpy
 The Charpy class enables to deal with bit strings in Python ; more specifically, it exposes a simple API to consume a given bytes buffer into signed or unsigned, big or little endian, integral values, or shorter bytes buffers, providing a length in bits.
+
 The class is defined in the pycrate_core/charpy.py file.
 
     >>> from pycrate_core.charpy import Charpy
+    >>> help(Charpy) # a doc string is provided
+    [...]
     >>> c = Charpy(b'this is a buffer')
     >>> c
     charpy(b'this is a buffer')
@@ -64,3 +67,11 @@ The class is defined in the pycrate_core/charpy.py file.
 
 ## pack_val
 The pack_val function allows to pack a list of composite values: signed or unsigned, big or little endian, integral values, or bytes buffers, specifying their length in bits. The function then returns the resulting bytes buffer after concatenating all those composite values. It is the revert part of the Charpy class.
+
+The function is defined in pycrate_core/utils_py2.py and pycrate_core/utils_py3.py, and is made available in an uniform way by importing the utils.py module.
+
+    >>> from pycrate_core.utils import pack_val
+    >>> help(pack_val) # a doc string is provided
+    [...]
+
+
