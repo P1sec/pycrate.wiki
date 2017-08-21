@@ -1,4 +1,4 @@
-# How to use the pycrate core objects:
+# How to use pycrate core objects:
 - the Charpy object: a bit string handler and consumer
 - the pack_val function: a bit string concatener
 - Atom objects: Element representing a basic value
@@ -75,3 +75,17 @@ The function is defined in pycrate_core/utils_py2.py and pycrate_core/utils_py3.
     [...]
 
 
+## Element parent class
+TODO
+
+## Atom basic classes
+TODO
+
+## Envelope class
+TODO
+
+## Array class
+TODO
+
+## Sequence class
+TODO
