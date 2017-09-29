@@ -175,8 +175,8 @@ packed and unpacked.
 ### definition
 The *Envelope* class defines a list of internal elements. It is implemented in 
 [pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py)
-An envelope can be defined in two different ways:
-- by defining a tuple of elements in the _GEN class attribute:
+An envelope can be defined in two different ways, 
+by defining a tuple of elements in the _GEN class attribute:
 
     from pycrate_core.elt  import Envelope
     from pycrate_core.base import *
@@ -192,7 +192,7 @@ An envelope can be defined in two different ways:
 
     test1 = MyEnvelope()
 
-- by passing a tuple of elements with the GEN keyword during the instance initialization:
+Or by passing a tuple of elements with the GEN keyword during the instance initialization:
 
     from pycrate_core.elt  import Envelope
     from pycrate_core.base import *
