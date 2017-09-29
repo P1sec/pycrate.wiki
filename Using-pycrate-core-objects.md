@@ -12,8 +12,7 @@ The *Charpy* class enables to deal with bit strings in Python ; more specificall
 it exposes a simple API to consume a given bytes' buffer into signed or unsigned, 
 big or little endian, integral values, or shorter bytes' buffers, providing a length in bits.
 
-The class is defined in [pycrate_core/charpy.py]
-(https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/charpy.py).
+The class is defined in [pycrate_core/charpy.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/charpy.py).
 
     >>> from pycrate_core.charpy import Charpy
     >>> help(Charpy) # a doc string is provided
@@ -28,7 +27,7 @@ All possible representations are listed in the *_REPR_POS* class attribute.
 A Charpy instance also provides direct methods to get the corresponding bit-string and hex-string:
 
     >>> c.bin()
-    '01110100011010000110100101110011001000000110100101110011001000000110000100100000011000100111010101100110011001100110010101110010'
+    '011101000110100001101001011100110010000[...]0110010101110010'
     >>> c.hex()
     '74686973206973206120627566666572'
 
@@ -107,10 +106,9 @@ big or little endian, integral values, or bytes buffers, specifying their length
 The function then returns the resulting bytes buffer after concatenating all those composite values. 
 It is the revert part of the Charpy class.
 
-The function is defined in (pycrate_core/utils_py2.py)
-[https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/utils_py2.py] and 
-(pycrate_core/utils_py3.py)
-[https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/utils_py3.py], 
+The function is defined in 
+[pycrate_core/utils_py2.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/utils_py2.py) and 
+[pycrate_core/utils_py3.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/utils_py3.py), 
 and is made available in an uniform way by importing the *utils.py* module.
 
     >>> from pycrate_core.utils import pack_val
@@ -139,8 +137,7 @@ and automate then the packing of values according to those structures to return 
 and unpacking bytes' buffer to return the values according to them.
 
 The *Element* class is the master parent class for defining structures with Pycrate. 
-It is defined in (pycrate_core/elt.py)
-[https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py]. 
+It is defined in [pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py). 
 It defines common methods for atomic (Atom, ...) and composite (Envelope, ...) classes. 
 It must not be used directly when defining structures.
 
@@ -148,8 +145,8 @@ It must not be used directly when defining structures.
 ## Atom basic classes
 The *Atom* class defined in the *elt.py* file is also a master parent class for all atomic elements.
 It must not be used directly, unless you want to define a new atomic element.
-The most useful atomic elements are alreay defined in (pycrate_core/base.py)
-[https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/base.py].
+The most useful atomic elements are alreay defined in 
+[pycrate_core/base.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/base.py).
 
 In particular, each of this element handles a specific type of value, and defines two methods:
 - *_to_pack()* for packing the value thanks to the *pack_val()* function,
@@ -177,11 +174,10 @@ packed and unpacked.
 
 ### definition
 The *Envelope* class defines a list of internal elements. It is implemented in 
-(pycrate_core/elt.py)[https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py]
+[pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py)
 An envelope can be defined in two different ways:
 - by defining a tuple of elements in the _GEN class attribute:
-    
-    
+
     from pycrate_core.elt  import Envelope
     from pycrate_core.base import *
 
@@ -197,8 +193,7 @@ An envelope can be defined in two different ways:
     test1 = MyEnvelope()
 
 - by passing a tuple of elements with the GEN keyword during the instance initialization:
-    
-    
+
     from pycrate_core.elt  import Envelope
     from pycrate_core.base import *
 
@@ -442,7 +437,7 @@ neither the length in bits of V before calling *from_bytes()*:
       45 66 61 42 63 44 45 66 61 42 63 44 45 66 61 42 | b'EfaBcDEfaBcDEfaB'
       63 44 45 66 61 42 63 44 45 66                   | b'cDEfaBcDEf'>
     >>> test3.to_bytes()
-    b'\x00\x02\x01\x1aaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEfaBcDEf'
+    b'\x00\x02\x01\x1aaBcDEfaBcDEfaBcDEfaBcDEf[...]aBcDEf'
     >>> test3.from_bytes(b'\x00\x03\x00\x20' + 0x20*b'A' + b' ... garbage')
     >>> print(test3.show())
     ### MyTLV ###
@@ -503,7 +498,7 @@ Just play with the *test4* instance to see how it behaves:
 
 ## Array class
 The *Array* class defines an array of values for an immutable element. It is implemented in
-(pycrate_core/elt.py)[https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py].
+[pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py).
 The element used to generate the array is also used as a template to pack and unpack 
 all values sequentially. Moreover, the initialization accepts the *num* keyword for
 specifying the number of records we want in our array.
@@ -555,8 +550,6 @@ or a dict with index and corresponding value:
     >>> TLVArr.set_val({2: {'T':18, 'V':b'ABABABAB'}})
     >>> TLVArr[2]
     <TLV : <T [Tag] : 18><L [Length] : 8><V [Value] : 0x4142414241424142>>
-
-
 
 
 ## Sequence class
