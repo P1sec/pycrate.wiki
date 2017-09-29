@@ -8,7 +8,9 @@
 
 
 ## Charpy
-The Charpy class enables to deal with bit strings in Python ; more specifically, it exposes a simple API to consume a given bytes buffer into signed or unsigned, big or little endian, integral values, or shorter bytes buffers, providing a length in bits.
+The Charpy class enables to deal with bit strings in Python ; more specifically, 
+it exposes a simple API to consume a given bytes buffer into signed or unsigned, 
+big or little endian, integral values, or shorter bytes buffers, providing a length in bits.
 
 The class is defined in the pycrate_core/charpy.py file.
 
@@ -64,15 +66,37 @@ The class is defined in the pycrate_core/charpy.py file.
     >>> c.get_uint(32)
     1717986674
 
+Some more methods are available within the Charpy class, just look at the doc string, 
+or directly at the source code.
+
 
 ## pack_val
-The pack_val function allows to pack a list of composite values: signed or unsigned, big or little endian, integral values, or bytes buffers, specifying their length in bits. The function then returns the resulting bytes buffer after concatenating all those composite values. It is the revert part of the Charpy class.
+The pack_val function allows to pack a list of composite values: signed or unsigned, 
+big or little endian, integral values, or bytes buffers, specifying their length in bits. 
+The function then returns the resulting bytes buffer after concatenating all those composite values. 
+It is often used as the revert part of the Charpy class, in order to encode multiple
+fields into a single bytes buffer.
 
-The function is defined in pycrate_core/utils_py2.py and pycrate_core/utils_py3.py, and is made available in an uniform way by importing the utils.py module.
+The function is defined in pycrate_core/utils_py2.py for Python2 and pycrate_core/utils_py3.py
+for Python3, and is made available in an uniform way by importing the utils.py module.
 
     >>> from pycrate_core.utils import pack_val
     >>> help(pack_val) # a doc string is provided
     [...]
+    >>> pack_val( (TYPE_BYTES, b'AAAAA', 34),
+          (TYPE_UINT, 2500, 18),
+          (TYPE_INT, -500, 13),
+          (TYPE_UINT_LE, 65536, 40),
+          (TYPE_INT_LE, -32000, 24))
+    ('AAAA@\x9cO\x06\x00\x00\x00\x80\x00\x00A\xff\x80', 129)
+    
+Only those types (TYPE_BYTES, TYPE_UINT, TYPE_INT, TYPE_UINT_LE, TYPE_INT_LE) are
+supported. This helps a lot in concatenating buffers and heterogeneous values in a
+way that is not always byte-aligned.
+
+More information can be found in the doc string, and into the source code of both
+utils_py2.py and utils_py3.py files about this pack_val function and other conversion
+functions.
 
 
 ## Element parent class
