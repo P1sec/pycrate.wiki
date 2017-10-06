@@ -1,10 +1,12 @@
 # How to use pycrate core objects:
-- the Charpy object: a bit string handler and consumer
-- the pack_val function: a bit string packer
-- Atom objects: Element representing basic values
-- the Envelope object: sequence of Elements
-- the Array object: repeated list of an immutable Element
-- the Sequence object: repeated list of a mutable Element
+- the [Charpy](./Using-pycrate-core-objects.md#charpy) object: a bit string handler and consumer
+- the [pack_val](./Using-pycrate-core-objects.md#pack_val) function: a bit string packer
+- [Element](./Using-pycrate-core-objects.md#element-parent-class) and 
+  [Atom](./Using-pycrate-core-objects.md#atom-basic-classes) objects: 
+  parent classes for representing structures
+- the [Envelope](./Using-pycrate-core-objects.md#envelope-class) object: sequence of Elements
+- the [Array](./Using-pycrate-core-objects.md#array-class) object: repeated list of an immutable Element
+- the [Sequence](./Using-pycrate-core-objects.md#sequence-class) object: repeated list of a mutable Element
 
 
 ## Charpy
@@ -522,7 +524,7 @@ This is generally used like this:
     TLVArr = Array('MyTLVArr', GEN=TLV(), num=4)
 
 In order to set values within the array, it is possible to give a list of values, 
-or a dict with index and corresponding value:
+or a dict with index(es) and corresponding value(s):
     
     >>> TLVArr.set_val([{'T':1, 'V':b'abc'}, {'T':2, 'V':b'efg'}, {'T':8, 'V':b'AB'}, {'T':30, 'V':b'BA'}])
     >>> TLVArr()
@@ -551,6 +553,84 @@ or a dict with index and corresponding value:
     >>> TLVArr[2]
     <TLV : <T [Tag] : 18><L [Length] : 8><V [Value] : 0x4142414241424142>>
 
+It is also possible to automate the number of records in the array, thanks to the
+*set_numauto()* method which edits the *_numauto* attribute. For instance:
+
+    class MyTLVArr(Envelope):
+        _GEN = (
+            Uint8('Num', hier=0),
+            Array('Arr', GEN=TLV(), hier=1)
+            )
+        def __init__(self, *args, **kwargs):
+            Envelope.__init__(self, *args, **kwargs)
+            self['Num'].set_valauto( self['Arr'].get_num )
+            self['Arr'].set_numauto( self['Num'].get_val )
+    
+    MyArr = MyTLVArr(val={'Arr': [{'T':1, 'V':b'aaa'}, {'T':2, 'V':b'bbb'}]})
+
+There is no hard limit to the number of records we can set in an instance of a *MyTLVArr*,
+except the limit of the *Num* header coded on 8 bits. The *Num* field will be encoded
+automatically. When unpacking a bytes' buffer, the *Num* field will enforce the number
+of records of the array *Arr* to unpack.
+
+    >>> print(MyArr.show())
+    ### MyTLVArr ###
+     <Num : 2>
+         ### Arr ###
+          ### TLV ###
+           <T [Tag] : 1 (Tag1)>
+           <L [Length] : 3>
+           <V [Value] : 0x616161>
+          ### TLV ###
+           <T [Tag] : 2 (Tag2)>
+           <L [Length] : 3>
+           <V [Value] : 0x626262>
+    >>> MyArr()
+    [2, [[1, 3, b'aaa'], [2, 3, b'bbb']]]
+    >>> MyArr.to_bytes()
+    b'\x02\x00\x01\x00\x03aaa\x00\x02\x00\x03bbb'
+    >>> from binascii import unhexlify
+    >>> MyArr.from_bytes( unhexlify('0d000100036161610002000362626200000000000000000004000574686973200005000369732000060003616e200007000661727261793b000700033132330000000000000000000100024f4b001b000761626364656621') )
+    >>> print(MyArr.show())
+    ### MyTLVArr ###
+     <Num : 13>
+         ### Arr ###
+          ### TLV ###
+           <T [Tag] : 1 (Tag1)>
+           <L [Length] : 3>
+           <V [Value] : 0x616161>
+          ### TLV ###
+           <T [Tag] : 2 (Tag2)>
+           <L [Length] : 3>
+           <V [Value] : 0x626262>
+          [...]
+          ### TLV ###
+           <T [Tag] : 27>
+           <L [Length] : 7>
+           <V [Value] : 0x61626364656621>
+    >>> MyArr()
+    [13, [[1, 3, b'aaa'], [2, 3, b'bbb'], [0, 0, b''], [0, 0, b''], [4, 5, b'this '], [5, 3, b'is '], [6, 3, b'an '], [7, 6, b'array;'], [7, 3, b'123'], [0, 0, b''], [0, 0, b''], [1, 2, b'OK'], [27, 7, b'abcdef!']]]
+    >>> MyArr['Arr'][8]
+    <TLV : <T [Tag] : 7><L [Length] : 3><V [Value] : 0x313233>>
+    >>> MyArr['Arr'][8]()
+    [7, 3, b'123']
+
 
 ## Sequence class
-TODO
+The *Sequence* classes defines a sequence of elements established from a template element.
+For each iteration, the template is cloned and set within the sequence. This renders to
+template mutable. It is implemented in
+[pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py).
+Like *Array*, the *Sequence* instance takes a *num* keyword for specifying the number of 
+iteration of the element within the sequence, this is also automatable thanks to the
+*numauto()* method setting the *_numauto* attribute.
+
+The *PNG* class, in the 
+[pycrate_media/PNG.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_media/PNG.py)
+illustrates the usage of the Sequence object:
+it is made of a signature *sig* 8-bytes buffer, and a *PNGBody* which is a Sequence of 
+*PNGChunk* instances. During the unpacking process, implemented in the *_from_char()*
+method, some *PNGChunk* can be replaced with more specific objects (i.e. *IHDR* or *PLTE*),
+hence the need to use a *Sequence*, and not an *Array*, for the *PNGBody*.
+
+
