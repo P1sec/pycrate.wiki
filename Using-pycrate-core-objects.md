@@ -1,12 +1,12 @@
 # How to use pycrate core objects:
-- the [Charpy](./Using-pycrate-core-objects.md#charpy) object: a bit string handler and consumer
-- the [pack_val](./Using-pycrate-core-objects.md#pack_val) function: a bit string packer
-- [Element](./Using-pycrate-core-objects.md#element-parent-class) and 
-  [Atom](./Using-pycrate-core-objects.md#atom-basic-classes) objects: 
+- the [Charpy](./Using-pycrate-core-objects#charpy) object: a bit string handler and consumer
+- the [pack_val](./Using-pycrate-core-objects#pack_val) function: a bit string packer
+- [Element](./Using-pycrate-core-objects#element-parent-class) and 
+  [Atom](./Using-pycrate-core-objects#atom-basic-classes) objects: 
   parent classes for representing structures
-- the [Envelope](./Using-pycrate-core-objects.md#envelope-class) object: sequence of Elements
-- the [Array](./Using-pycrate-core-objects.md#array-class) object: repeated list of an immutable Element
-- the [Sequence](./Using-pycrate-core-objects.md#sequence-class) object: repeated list of a mutable Element
+- the [Envelope](./Using-pycrate-core-objects#envelope-class) object: sequence of Elements
+- the [Array](./Using-pycrate-core-objects#array-class) object: repeated list of an immutable Element
+- the [Sequence](./Using-pycrate-core-objects#sequence-class) object: repeated list of a mutable Element
 
 
 ## Charpy

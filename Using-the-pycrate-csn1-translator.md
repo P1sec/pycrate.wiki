@@ -180,7 +180,7 @@ We just need to import the definition from here:
     24
 
 Here we see that, basically, a CSN.1 object in pycrate is used just like an
-*Envelope* object, as introduced [here](./Using-pycrate-core-objects.md#envelope-class).
+*Envelope* object, as introduced [here](./Using-pycrate-core-objects#envelope-class).
 CSN.1 objects' values are (list of) unsigned integers values, with the exception
 of CSN.1 objects which define an alternative to several possibilities depending of
 a given bit-string; in this case, this bit-string is kept as is in the object's 
