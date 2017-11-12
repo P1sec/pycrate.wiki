@@ -7,7 +7,7 @@ directory, with basic examples.
 
 ## Limitations
 Check the few limitations that actually exist in the ASN.1 runtime on the
-ASN.1 compiler [wiki page](../Compiling-asn1-specifications#limitations).
+ASN.1 compiler [wiki page](./Compiling-asn1-specifications#limitations).
 
 
 ## Basics about the handling of values in the runtime
