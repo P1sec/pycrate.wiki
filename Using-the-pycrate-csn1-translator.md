@@ -43,7 +43,7 @@ specification, for example the file
 which contains the CSN.1 definition of the MS Classmark 3.
 
 The CSN.1 translator lies in the file 
-[pycrate_csn1/trans.py]((https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_csn1/trans.py).
+[pycrate_csn1/trans.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_csn1/trans.py).
 The function *translate_text()* must be used to translate the CSN.1 definition:
 
     >>> csntxt = open('./pycrate_csn1dir/mscm3.csn').read()
