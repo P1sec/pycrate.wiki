@@ -34,6 +34,14 @@ Then, they have been translated to Python thanks to the CSN.1 to Python translat
 values and buffers !
  
 
+## Limitation
+There is a current limitation in the handling of error's alternatives starting with "!",
+compared to standard alternatives starting with "|". The code translator parses
+those error's alternatives fine, just like any alternative, but drops them when 
+generating the Python code. This is because the runtime for encoding / decoding is kept
+simple and does not propose specific handlers for dealing with decoding errors.
+
+
 ## Examples
 
 ### Translating the MS Classmark 3 definition
