@@ -3,7 +3,7 @@
 
 ## Media modules
 All the multimedia-related pycrate modules are provided in the 
-[pycrate_media/](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_media/) directory.
+[pycrate_media/](https://github.com/p1sec/pycrate/blob/master/pycrate_media/) directory.
 They are intended to help decoding multimedia files into sub-structures, to help
 understanding their digital formats and analyzing their content.
 
@@ -11,7 +11,7 @@ Therer is no specific routines to encode easily entire multimedia files from scr
 as this highly depends on options selected by the developer.
 
 Some test medias are provided in the 
-[test/res/](https://github.com/ANSSI-FR/pycrate/blob/master/test/res/) directory.
+[test/res/](https://github.com/p1sec/pycrate/blob/master/test/res/) directory.
 We will use them to show how pycrate decomposes media files and helps with their 
 inner structures.
 

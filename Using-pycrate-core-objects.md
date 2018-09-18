@@ -14,7 +14,7 @@ The *Charpy* class enables to deal with bit strings in Python ; more specificall
 it exposes a simple API to consume a given bytes' buffer into signed or unsigned, 
 big or little endian, integral values, or shorter bytes' buffers, providing a length in bits.
 
-The class is defined in [pycrate_core/charpy.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/charpy.py).
+The class is defined in [pycrate_core/charpy.py](https://github.com/p1sec/pycrate/blob/master/pycrate_core/charpy.py).
 
     >>> from pycrate_core.charpy import Charpy
     >>> help(Charpy) # a doc string is provided
@@ -109,8 +109,8 @@ The function then returns the resulting bytes buffer after concatenating all tho
 It is the revert part of the Charpy class.
 
 The function is defined in 
-[pycrate_core/utils_py2.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/utils_py2.py) and 
-[pycrate_core/utils_py3.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/utils_py3.py), 
+[pycrate_core/utils_py2.py](https://github.com/p1sec/pycrate/blob/master/pycrate_core/utils_py2.py) and 
+[pycrate_core/utils_py3.py](https://github.com/p1sec/pycrate/blob/master/pycrate_core/utils_py3.py), 
 and is made available in an uniform way by importing the *utils.py* module.
 
     >>> from pycrate_core.utils import pack_val
@@ -139,7 +139,7 @@ and automate then the packing of values according to those structures to return 
 and unpacking bytes' buffer to return the values according to them.
 
 The *Element* class is the master parent class for defining structures with Pycrate. 
-It is defined in [pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py). 
+It is defined in [pycrate_core/elt.py](https://github.com/p1sec/pycrate/blob/master/pycrate_core/elt.py). 
 It defines common methods for atomic (Atom, ...) and composite (Envelope, ...) classes. 
 It must not be used directly when defining structures.
 
@@ -148,7 +148,7 @@ It must not be used directly when defining structures.
 The *Atom* class defined in the *elt.py* file is also a master parent class for all atomic elements.
 It must not be used directly, unless you want to define a new atomic element.
 The most useful atomic elements are alreay defined in 
-[pycrate_core/base.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/base.py).
+[pycrate_core/base.py](https://github.com/p1sec/pycrate/blob/master/pycrate_core/base.py).
 
 In particular, each of this element handles a specific type of value, and defines two methods:
 - *_to_pack()* for packing the value thanks to the *pack_val()* function,
@@ -176,7 +176,7 @@ packed and unpacked.
 
 ### definition
 The *Envelope* class defines a list of internal elements. It is implemented in 
-[pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py)
+[pycrate_core/elt.py](https://github.com/p1sec/pycrate/blob/master/pycrate_core/elt.py)
 An envelope can be defined in two different ways, 
 by defining a tuple of elements in the _GEN class attribute:
 
@@ -500,7 +500,7 @@ Just play with the *test4* instance to see how it behaves:
 
 ## Array class
 The *Array* class defines an array of values for an immutable element. It is implemented in
-[pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py).
+[pycrate_core/elt.py](https://github.com/p1sec/pycrate/blob/master/pycrate_core/elt.py).
 The element used to generate the array is also used as a template to pack and unpack 
 all values sequentially. Moreover, the initialization accepts the *num* keyword for
 specifying the number of records we want in our array.
@@ -620,13 +620,13 @@ of records of the array *Arr* to unpack.
 The *Sequence* classes defines a sequence of elements established from a template element.
 For each iteration, the template is cloned and set within the sequence. This renders to
 template mutable. It is implemented in
-[pycrate_core/elt.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_core/elt.py).
+[pycrate_core/elt.py](https://github.com/p1sec/pycrate/blob/master/pycrate_core/elt.py).
 Like *Array*, the *Sequence* instance takes a *num* keyword for specifying the number of 
 iteration of the element within the sequence, this is also automatable thanks to the
 *numauto()* method setting the *_numauto* attribute.
 
 The *PNG* class, in the 
-[pycrate_media/PNG.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_media/PNG.py)
+[pycrate_media/PNG.py](https://github.com/p1sec/pycrate/blob/master/pycrate_media/PNG.py)
 illustrates the usage of the Sequence object:
 it is made of a signature *sig* 8-bytes buffer, and a *PNGBody* which is a Sequence of 
 *PNGChunk* instances. During the unpacking process, implemented in the *_from_char()*

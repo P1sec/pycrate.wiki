@@ -19,9 +19,9 @@ The result can then be used with the pycrate CSN.1 runtime, in order to encode
 and decode buffers according to the structure described in the CSN.1 description.
 
 The current code for handling CSN.1 (translation and runtime) is available in 
-[pycrate_csn1/](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_csn1/).
+[pycrate_csn1/](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1/).
 Python modules for handling specific CSN.1 objects are available in 
-[pycrate_csn1dir/](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_csn1dir/).
+[pycrate_csn1dir/](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1dir/).
 
 All CSN.1 definitions have been extracted automatically from TS 44.018 (GSM/EDGE 
 Radio Resource Control protocol), TS 44.060 (GPRS RLC / MAC protocol) and TS 24.008 
@@ -47,11 +47,11 @@ simple and does not propose specific handlers for dealing with decoding errors.
 ### Translating the MS Classmark 3 definition
 In order to translate a CSN.1 description to Python, we can extract it from the 
 specification, for example the file 
-[pycrate_csn1dir/24008/classmark_3_value_part.csn](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_csn1dir/24008/classmark_3_value_part.csn)
+[pycrate_csn1dir/24008/classmark_3_value_part.csn](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1dir/24008/classmark_3_value_part.csn)
 which contains the CSN.1 definition of the MS Classmark 3.
 
 The CSN.1 translator lies in the file 
-[pycrate_csn1/trans.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_csn1/trans.py).
+[pycrate_csn1/trans.py](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1/trans.py).
 The function *translate_text()* must be used to translate the CSN.1 definition:
 
     >>> csntxt = open('./pycrate_csn1dir/mscm3.csn').read()
@@ -445,7 +445,7 @@ The CSN.1 object is quite more complex than the previous example:
 
 ### Runtime customization
 The CSN.1 runtime in 
-[pycrate_csn1/csnobj.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_csn1/csnobj.py)
+[pycrate_csn1/csnobj.py](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1/csnobj.py)
 supports two different customizations.
 
 The default behaviour of the runtime is to the handle CSN.1 Bit objects' values as 
@@ -466,7 +466,7 @@ strings. This helps when printing the value representation, by enhancing the nam
 selected part.
 
 Such an enhancement is made for instance in the Python definition 
-[pycrate_csn1dir/ms_ra_capability_value_part.py](https://github.com/ANSSI-FR/pycrate/blob/master/pycrate_csn1dir/ms_ra_capability_value_part.py).
+[pycrate_csn1dir/ms_ra_capability_value_part.py](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1dir/ms_ra_capability_value_part.py).
 A dict *_AccessTechnoType_dict* is defined manually in the beginning of the Python module,
 and passed as argument of the *CSN1Alt* instance within the *ms_ra_capability_value_part_struct*
 object:
