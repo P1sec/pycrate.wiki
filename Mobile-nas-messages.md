@@ -13,12 +13,15 @@ The following modules provide structures for dealing with 2G and 3G NAS messages
    for GPRS Mobility Management
 - [TS24008_SM](https://github.com/p1sec/pycrate/blob/master/pycrate_mobile/TS24008_SM.py):
    for GPRS Session Management
+- [TS44018_RR](https://github.com/p1sec/pycrate/blob/master/pycrate_mobile/TS44018_RR.py):
+   for GSM Radio Resources management
 
-All those structures are corresponding mostly to the descriptions from section 9 
-of the 3GPP TS 24.008 specification. They are themselves using IEs (Information
-Elements) defined in section 10 of the specification, and available in the module
-[TS24008_IE](https://github.com/p1sec/pycrate/blob/master/pycrate_mobile/TS24008_IE.py), with
-the exception of IEs for GPRS using CSN.1, which are defined in the 
+All those structures are corresponding mostly to the descriptions from sections 9 
+of the 3GPP TS 24.008 and TS 44.018 specifications. They are themselves using IEs 
+(Information Elements) defined in section 10 of both specifications, and available in the modules
+[TS24008_IE](https://github.com/p1sec/pycrate/blob/master/pycrate_mobile/TS24008_IE.py)
+and [TS44018_IE](https://github.com/p1sec/pycrate/blob/master/pycrate_mobile/TS44018_IE.py).
+Moreover, some GSM and GPRS IEs are using CSN.1, which are defined in the 
 [pycrate_csn1dir](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1dir/)
 directory.
 
