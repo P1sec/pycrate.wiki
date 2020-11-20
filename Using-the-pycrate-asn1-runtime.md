@@ -508,8 +508,8 @@ radio interfaces: it saves bandwidth.
 As seen in the previous example, it is required to know the content of constructed objects
 to be able to access their internals, and also to be able to set values. Two utility functions
 are provided to help with that:
-- *get_obj_at(Obj, path)*
-- *get_val_at(Obj, path)*
+- *get_at(Obj, path)* to navigate within an ASN.1 object
+- *get_val_at(Obj, path)* to navigate within the value assigned to an ASN.1 object
 
 Both take an ASN.1 object and the path to one of its internal component or value and return it.
 Here are some examples with the previous *PCCH_Message* object:
@@ -524,7 +524,7 @@ Here are some examples with the previous *PCCH_Message* object:
      spare: 'NULL'
      }
     }
-    >>> get_obj_at(pcch, ['message', 'pagingType1', 'pagingRecordList', None, 'utran-Identity'])
+    >>> get_at(pcch, ['message', 'pagingType1', 'pagingRecordList', None, 'utran-Identity'])
     <utran-Identity (SEQUENCE)>
     >>> # pagingRecordList being a SEQUENCE OF, no need to provide any name to select its content
     >>> get_val_at(pcch, ['message', 'pagingType1', 'pagingRecordList', 2])
@@ -1326,9 +1326,9 @@ and re-encoding an InitialDP operation CAP message, that is handled by the ASN.1
     >>> get_val_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation'])
     {'vlr-number': b'\x913f\x02\x00\x00\xf0', 'cellGlobalIdOrServiceAreaIdOrLAI': ('cellGlobalIdOrServiceAreaIdFixedLength', b'1234567')}
     >>> # let's modify the locationInformation
-    >>> get_obj_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation', 'cellGlobalIdOrServiceAreaIdOrLAI'])
+    >>> get_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation', 'cellGlobalIdOrServiceAreaIdOrLAI'])
     <cellGlobalIdOrServiceAreaIdOrLAI ([CellGlobalIdOrServiceAreaIdOrLAI] CHOICE)>
-    >>> get_obj_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation', 'cellGlobalIdOrServiceAreaIdOrLAI'])._cont
+    >>> get_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation', 'cellGlobalIdOrServiceAreaIdOrLAI'])._cont
     {
     cellGlobalIdOrServiceAreaIdFixedLength: <cellGlobalIdOrServiceAreaIdFixedLength ([CellGlobalIdOrServiceAreaIdFixedLength] OCTET STRING)>,
     laiFixedLength: <laiFixedLength ([LAIFixedLength] OCTET STRING)>
