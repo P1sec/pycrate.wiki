@@ -419,9 +419,8 @@ of the object:
     }
 
 Here, only the first level of content is returned. The *get_proto()* method returns the complete
-content by entering each constructed content recursively. **Be careful** about some limitations of
-this method: its call on a recursive object will trigger a Python recursion exception... Moreover
-it does not provides hints on optional components (those marked OPTIONAL or with a DEFAULT value),
+content by entering each constructed content recursively. **Be careful** about the main limitation of
+this method: it does not provides hints on optional components (those marked OPTIONAL or with a DEFAULT value),
 neither on component in the root or extension part of the content.
 
     >>> SIC.get_proto()
@@ -448,6 +447,19 @@ neither on component in the root or extension part of the content.
       }
      }
     }
+
+Regarding the mandatory or optional content of a constructed object, one can use the
+following attributes: *_root_mand*, *_root_mand* and *_ext*. The first lists all mandatory
+components from the root part: those need to be set with a value to conform to the ASN.1
+specification. The 2nd and 3rd list components that are OPTIONAL, have a DEFAULT value,
+or are in the extension part ; thus, they are all optional. This means you are not required
+to set them to conform to the ASN.1 specification.
+
+    >>> SIC._root_mand
+    ['mib', 'sysInfoType1', 'sysInfoType3', 'sysInfoType5', 'sysInfoType7']
+    >>> SIC._root_opt
+    ['sysInfoTypeSB1', 'sysInfoTypeSB2', 'sysInfoType11', 'sysInfoType11bis', 'sysInfoType12', 'vb50NonCriticalExtensions']
+    >>> SIC._ext # this one is None, because System-Information-Container is not extensible
 
 Because the UMTS RRC protocol is using the UPER encoding, we will use the *from_uper()* 
 method to deserialize buffers. The corresponding value will be available in the *_val* attribute, 
