@@ -449,7 +449,7 @@ neither on component in the root or extension part of the content.
     }
 
 Regarding the mandatory or optional content of a constructed object, one can use the
-following attributes: *_root_mand*, *_root_mand* and *_ext*. The first lists all mandatory
+following attributes: *_root_mand*, *_root_opt* and *_ext*. The first lists all mandatory
 components from the root part: those need to be set with a value to conform to the ASN.1
 specification. The 2nd and 3rd list components that are OPTIONAL, have a DEFAULT value,
 or are in the extension part ; thus, they are all optional. This means you are not required
