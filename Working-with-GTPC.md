@@ -1,10 +1,10 @@
 # How to encode and decode GTP-C signalling
 
-## module handling GTP-C
+## Module handling GTP-C
 Only version 2 of the GTP-C protocol is supported currently (2022/02), as defined in
 the 3GPP specification [TS 29.274](https://www.3gpp.org/DynaReport/29274.htm).
 This is the protocol mostly used within 4G core networks to manage subscribers' sessions,
-between the MME, the S-GW and P-GW. More interfaces are also relying on GTPv2-C, this can be seen from 
+between the MME, S-GW and P-GW. More interfaces are also relying on GTPv2-C, this can be seen from 
 the [GTP-C Type dictionnary](https://github.com/P1sec/pycrate/blob/a2c33338e61ef003ef685d504698a60283255b1b/pycrate_mobile/TS29274_GTPC.py#L98)
 in the pycrate's source.
 
@@ -21,7 +21,7 @@ and the type can eventually be extended to 16 bits.
 
 ## Decoding GTPv2-C messages
 In order to decode GTPv2-C messages, the easiest is to use the main parsing function `parse_GTPC()`, which takes a buffer
-and returns a 2 tuple: the parsed message structure (or None if the parsing failed completely) and an error code (0 if everything went fine,
+and returns a 2-tuple: the parsed message structure (or None if the parsing failed completely) and an error code (0 if everything went fine,
 or a code we would return as an error cause to a GTP-C endpoint).
 
 ```
@@ -316,10 +316,10 @@ In [7]: for ie in Msg[1]:
 ```
 
 
-In the GTPv2-C specification, some IEs are given as mandatory within a given message. This is however not always honored by some
-implementation. When trying to decode such a message, one will get an exception from pycrate e.g.,
+In the GTPv2-C specification, some IEs are defined as mandatory within a given message. This is however not always honored by some
+implementation. When trying to decode a message which is missing some mandatory IE(s), one will get an exception from pycrate e.g.,
 `PycrateErr: CreateSessionResponseIEs: missing mandatory IE(s), BearerContextcreated` (or whatever IE is found missing).
-There is a simple mean to manage the check for mandatory IE, one only needs to configure the `GTPCIEs` class attribute as such:
+There is a simple mean to manage the check for mandatory IEs, one only needs to configure the `GTPCIEs` class attribute as such:
 
 ```
 In[29]: GTPCIEs.VERIF_MAND = False # to disable the check for mandatory IEs
@@ -459,17 +459,18 @@ PycrateErr: CreateSessionResponseIEs: missing mandatory IE(s), BearerContextcrea
 
 
 It is also possible to only decode the header by instantiating the `GTPCHdr` class, or a list of information elements with the `GTPCIEs` class.
-Beware however, that depending of the message type, some specific internal nested IE structures are locally defined for this specific message type,
+Beware however, that depending of the message type, some specific internal nested IE structures are locally defined for specific messages' type,
 and will not be handled correctly by this generic `GTPCIEs` class.
+
 Finally, in case we want to manipulate a given GTPv2-C message, we can use one of the class from the 
 [GTPCDispatcher](https://github.com/P1sec/pycrate/blob/a2c33338e61ef003ef685d504698a60283255b1b/pycrate_mobile/TS29274_GTPC.py#L7324)
 
 
 ## Encoding GTPv2-C messages
 
-GTPv2-C messages can be quite complex, and like with any of this type of protocols, we need to know exactly what to put in your message when crafting it.
+GTPv2-C messages can be quite complex, and like with any complex protocol, we need to know exactly what to put in the message when crafting it.
 Some automation is carried by pycrate for length prefixes and few other parameters, but this is still required for the developper to know what values
-to put in almost many of the fields and information elements in the message.
+to put in most of the fields and information elements in the message.
 
 When instantiating a GTPv2-C class, by default we only get the header set in the structure. We then need to set each IE one by one.
 Here is an example:
@@ -605,14 +606,14 @@ In [24]: Msg[1][1][1][1][1]
 Out[24]: <BearerQoS : <spare : 0><PCI : 1><PL : 1><spare : 0><PVI : 1><QCI : 7><MaxBitRateUL : 100000><MaxBitRateDL : 100000><GuaranteedBitRateUL : 0><GuaranteedBitRateDL : 0><ext : 0x>>
 ```
 
-If we want to set the infamous `BearerTFT` sub-IE, we need however to go through the related quite complex 
+If we want to set the infamous `BearerTFT` sub-IE, we need however to go through the almighty 
 [structure](https://github.com/P1sec/pycrate/blob/034be6d918cb4599673919bde0d5f2fab592c3ac/pycrate_mobile/TS24008_IE.py#L3424) 
 from the TS 24.008 specification.
 
 
 One can also initialize all defined IEs for a given message type, including all optional ones, with `wopt=True` passed as argument.
 In this case, all optional IEs, including nested IEs are all set to default (or dummy) values.
-This way, we obtain something like the largest (or richest) possible GTPv2-C message, while still staying fully compliant to the specification.
+This way, we obtain something like the largest (or richest) possible GTPv2-C message, while still staying compliant to the specification.
 
 ```
 In [27]: Msg[1].init_ies(wopt=True)                                                                                                                         
@@ -700,7 +701,7 @@ In [29]: print(Msg[1][-1][1].show())
                ### FQDN ###
                <ext : 0x>
 
-In [30]: Msg[1].rem_ie(214)                                                                                                                               
+In [30]: Msg[1].rem_ie(214) # removing the CreateBearerRequest_PGWChangeInfo IE
 
 In [31]: print(Msg[1][-1][1].show())                                                                                                                      
         ### CreateBearerRequest_LoadControlInformation ###
@@ -734,9 +735,9 @@ In [32]: Msg[1][1][1].rem_ie(94) # removing the ChargingID IE nested in the Bear
 ```
 
 
-Finally, this would not be complete if we always add to go through calling the presented methods for each IE. There is also the alternative way
+Finally, this would not be complete if we always add to go through calling individual methods for each IE. There is also the alternative way
 to set the complete message by passing all required values at instantiation. This requires however that the developper knows exactly the structure
-of each IE to set it properly.
+of each IE to set it properly from the beginning.
 
 ```
 In [34]: from socket import inet_aton 
