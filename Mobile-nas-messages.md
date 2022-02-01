@@ -79,7 +79,7 @@ structures and providing custom functions for decoding any cellular NAS messages
    for all 2G-3G, LTE and 5G NAS messages.
 
 ## Decoding NAS messages
-In order to decode NAS messages, the simplest way is to used one of the two functions
+In order to decode NAS messages, the simplest way is to use one of the two functions
 used in the [NAS](https://github.com/p1sec/pycrate/blob/master/pycrate_mobile/NAS.py) module:
 - _parse_NAS_MO(buf) -> (element, err)_, for parsing Mobile Originating message (i.e. uplink)
 - _parse_NAS_MT(buf) -> (element, err)_, for parsing Mobile Terminating message (i.e. downlink)
