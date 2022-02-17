@@ -419,9 +419,9 @@ of the object:
     }
 
 Here, only the first level of content is returned. The *get_proto()* method returns the complete
-content by entering each constructed content recursively. **Be careful** about the main limitation of
-this method: it does not provides hints on optional components (those marked OPTIONAL or with a DEFAULT value),
-neither on component in the root or extension part of the content.
+content by entering each constructed content recursively. **Be careful** about the few options 
+available for this method, in order to get additional information on optional components, 
+enumeration content and few others...
 
     >>> SIC.get_proto()
     {
@@ -519,9 +519,11 @@ radio interfaces: it saves bandwidth.
 
 As seen in the previous example, it is required to know the content of constructed objects
 to be able to access their internals, and also to be able to set values. Two utility functions
-are provided to help with that:
-- *get_at(Obj, path)* to navigate within an ASN.1 object
+and equivalemtn methods are provided to help with that:
+- *get_obj_at(Obj, path)* to navigate within an ASN.1 object
+- and the similar method *Obj.get_at(path)*
 - *get_val_at(Obj, path)* to navigate within the value assigned to an ASN.1 object
+- and the similar method *Obj.get_val_at(path)*
 
 Both take an ASN.1 object and the path to one of its internal component or value and return it.
 Here are some examples with the previous *PCCH_Message* object:
@@ -536,10 +538,10 @@ Here are some examples with the previous *PCCH_Message* object:
      spare: 'NULL'
      }
     }
-    >>> get_at(pcch, ['message', 'pagingType1', 'pagingRecordList', None, 'utran-Identity'])
+    >>> pcch.get_at(['message', 'pagingType1', 'pagingRecordList', None, 'utran-Identity'])
     <utran-Identity (SEQUENCE)>
     >>> # pagingRecordList being a SEQUENCE OF, no need to provide any name to select its content
-    >>> get_val_at(pcch, ['message', 'pagingType1', 'pagingRecordList', 2])
+    >>> pcch.get_val_at(['message', 'pagingType1', 'pagingRecordList', 2])
     ('cn-Identity', {'pagingCause': 'terminatingInteractiveCall', 'cn-DomainIdentity': 'ps-domain', 'cn-pagedUE-Identity': ('p-TMSI-GSM-MAP', (3573766223, 32))})
     >>> # this returns the 3rd identity from the paging message
 
@@ -681,7 +683,7 @@ For the UMTS RRC specification, we get the following ASN.1 top-level objects of 
 
 ### ASN.1 definition and modules
 There are many protocols defined by the 3GPP to inter-connect equipments in radio access
-networks, and with core networks. In the 3G RAN specifications (TS 25 serie), we can find
+networks, and with core networks. In the 3G RAN specifications (TS 25 series), we can find
 the following protocols corresponding to different signaling interfaces:
 - *NBAP* used between a NodeB and an RNC
 - *RNSAP* used to inter-connect two RNCs
@@ -691,13 +693,20 @@ the following protocols corresponding to different signaling interfaces:
 - *HNBAP* and *RUA* used between a femtocell and a core network
 - *RNA* used to inter-connect two femtocells
 
-In the LTE RAN specifications (TS 36 serie), we can find the following ones:
+In the LTE RAN specifications (TS 36 series), we can find the following ones:
 - *S1AP* used between an eNodeB and an MME
 - *X2AP* used to inter-connect two eNodeBs
 - *M2AP* and *M3AP* used between an eNodeB and a multicast server (for multicast / broadcast services)
 - *LPP* and *LPPa* used between a mobile phone and a location server (for positionning services)
 - *SLmAP* used between an eNodeB and a location server
 - *XwAP* used between an eNodeB and a Wi-Fi access point
+
+In the NR RAN specifications (TS 38 series), we can find the following ones:
+- *NGAP* used between a gNodeB and an AMF
+- *XnAP* used to inter-connect two gNodeBs
+- *E1AP* used between the Central-Unit-Control-Plane and the Central-Unit-User-Plane of a gNodeB
+- *F1AP* used between the Central-Unit and the Distributed Units of a gNodeB
+- *NRPPa* used between a mobile phone and a location server for positionning services
 
 All these protocols are defined with ASN.1, and most of them are using the aligned
 packed encoding rules (APER) to serialize the data exchanged according to the defined 
