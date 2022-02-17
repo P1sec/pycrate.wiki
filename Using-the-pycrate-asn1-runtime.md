@@ -519,11 +519,14 @@ radio interfaces: it saves bandwidth.
 
 As seen in the previous example, it is required to know the content of constructed objects
 to be able to access their internals, and also to be able to set values. Two utility functions
-and equivalemtn methods are provided to help with that:
+and equivalent methods are provided to help with that:
 - *get_obj_at(Obj, path)* to navigate within an ASN.1 object
 - and the similar method *Obj.get_at(path)*
 - *get_val_at(Obj, path)* to navigate within the value assigned to an ASN.1 object
 - and the similar method *Obj.get_val_at(path)*
+
+The method *get_val_paths()* can also be helpful to collect the list of all pathes
+and corresponding values for a given object.
 
 Both take an ASN.1 object and the path to one of its internal component or value and return it.
 Here are some examples with the previous *PCCH_Message* object:
@@ -544,6 +547,10 @@ Here are some examples with the previous *PCCH_Message* object:
     >>> pcch.get_val_at(['message', 'pagingType1', 'pagingRecordList', 2])
     ('cn-Identity', {'pagingCause': 'terminatingInteractiveCall', 'cn-DomainIdentity': 'ps-domain', 'cn-pagedUE-Identity': ('p-TMSI-GSM-MAP', (3573766223, 32))})
     >>> # this returns the 3rd identity from the paging message
+    >>> pcch.get_val_paths()
+    [(['message', 'pagingType1', [...], 'p-TMSI-GSM-MAP'], (3573766223, 32))]
+    >>> # here we list all paths and corresponding values in the PCCH object
+
 
 ### RRC LTE
 Let's see another example with an LTE RRC protocol message. The following message
@@ -913,12 +920,12 @@ a downlink RANAP Security Mode Command message, with the APER codec:
       }
     }
     >>> from pycrate_asn1rt.utils import *
-    >>> for ie in get_val_at(PDU, ['initiatingMessage', 'value', 'SecurityModeCommand', 'protocolIEs']): print(ie)
+    >>> for ie in PDU.get_val_at(['initiatingMessage', 'value', 'SecurityModeCommand', 'protocolIEs']): print(ie)
     ... 
     {'value': ('KeyStatus', 'new'), 'criticality': 'reject', 'id': 75}
     {'value': ('EncryptionInformation', {'key': (298065051383415014526417577255883139167, 128), 'permittedAlgorithms': [2, 1, 0]}), 'criticality': 'ignore', 'id': 11}
     {'value': ('IntegrityProtectionInformation', {'key': (215842559341980337150017521848692534880, 128), 'permittedAlgorithms': [1, 0]}), 'criticality': 'reject', 'id': 12}
-    >>> intkey = get_val_at(PDU, ['initiatingMessage', 'value', 'SecurityModeCommand', 'protocolIEs', 2, 'value', 'IntegrityProtectionInformation', 'key'])
+    >>> intkey = PDU.get_val_at(['initiatingMessage', 'value', 'SecurityModeCommand', 'protocolIEs', 2, 'value', 'IntegrityProtectionInformation', 'key'])
     >>> intkey
     (215842559341980337150017521848692534880, 128)
     >>> uint_to_bytes(*intkey)
@@ -1054,7 +1061,7 @@ Here are an example with the decoding of an S1 Setup Request message:
         }
       }
     }
-    >>> IEs = get_val_at(PDU, ['initiatingMessage', 'value', 'S1SetupRequest', 'protocolIEs'])
+    >>> IEs = PDU.get_val_at(['initiatingMessage', 'value', 'S1SetupRequest', 'protocolIEs'])
     >>> for ie in IEs: print(ie['value'])
     ... 
     ('Global-ENB-ID', {'pLMNidentity': b'\x00\x01\xf1', 'eNB-ID': ('macroENB-ID', (1, 20))})
@@ -1274,9 +1281,9 @@ re-encoding it with a null USSD string:
       }
     }
     >>> from pycrate_asn1rt.utils import *
-    >>> get_val_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'USSD-Arg'])
+    >>> M.get_val_at(['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'USSD-Arg'])
     {'ussd-String': b'\xaa\x18\r\xa6\x82\xddl1\x19-6\xbb\xddF', 'msisdn': b"\x91rgAX'\xf2", 'ussd-DataCodingScheme': b'\x0f'}
-    >>> get_val_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'USSD-Arg'])['ussd-String'] = b'\x00'
+    >>> M.get_val_at(['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'USSD-Arg'])['ussd-String'] = b'\x00'
     >>> print(M.to_asn1())
     begin : {
       otid '2F3B4602'H,
@@ -1344,17 +1351,17 @@ and re-encoding an InitialDP operation CAP message, that is handled by the ASN.1
       }
     }
     >>> from pycrate_asn1rt.utils import *
-    >>> get_val_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation'])
+    >>> M.get_val_at(['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation'])
     {'vlr-number': b'\x913f\x02\x00\x00\xf0', 'cellGlobalIdOrServiceAreaIdOrLAI': ('cellGlobalIdOrServiceAreaIdFixedLength', b'1234567')}
     >>> # let's modify the locationInformation
-    >>> get_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation', 'cellGlobalIdOrServiceAreaIdOrLAI'])
+    >>> M.get_at(['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation', 'cellGlobalIdOrServiceAreaIdOrLAI'])
     <cellGlobalIdOrServiceAreaIdOrLAI ([CellGlobalIdOrServiceAreaIdOrLAI] CHOICE)>
-    >>> get_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation', 'cellGlobalIdOrServiceAreaIdOrLAI'])._cont
+    >>> M.get_at(['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation', 'cellGlobalIdOrServiceAreaIdOrLAI'])._cont
     {
     cellGlobalIdOrServiceAreaIdFixedLength: <cellGlobalIdOrServiceAreaIdFixedLength ([CellGlobalIdOrServiceAreaIdFixedLength] OCTET STRING)>,
     laiFixedLength: <laiFixedLength ([LAIFixedLength] OCTET STRING)>
     }
-    >>> get_val_at(M, ['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation'])['cellGlobalIdOrServiceAreaIdOrLAI'] = ('laiFixedLength', b'myLai01234')
+    >>> M.get_val_at(['begin', 'components', 0, 'basicROS', 'invoke', 'argument', 'InitialDPArg', 'locationInformation'])['cellGlobalIdOrServiceAreaIdOrLAI'] = ('laiFixedLength', b'myLai01234')
     >>> print(M.to_asn1())
     begin : {
       otid '06F7'H,
@@ -1711,13 +1718,13 @@ to create the set *AllAlgorithmsOID*.
 Thanks to this, the runtime is actually capable to link algorithm OID to their
 corresponding parameters (which are all NULL, in our case). You can see it here:
 
-    >>> get_val_at(Cert, ['toBeSigned', 'signature'])
+    >>> Cert.get_val_at(['toBeSigned', 'signature'])
     {'algorithm': (1, 2, 840, 113549, 1, 1, 11), 'parameters': ('NULL', 0)}
 
-    >>> get_val_at(Cert, ['toBeSigned', 'subjectPublicKeyInfo', 'algorithm'])
+    >>> Cert.get_val_at(['toBeSigned', 'subjectPublicKeyInfo', 'algorithm'])
     {'algorithm': (1, 2, 840, 113549, 1, 1, 1), 'parameters': ('NULL', 0)}
 
-    >>> get_val_at(Cert, ['algorithmIdentifier'])
+    >>> Cert.get_val_at(['algorithmIdentifier'])
     {'algorithm': (1, 2, 840, 113549, 1, 1, 11), 'parameters': ('NULL', 0)}
 
 If you want to translate OID tuple values into their names, you can have a look
