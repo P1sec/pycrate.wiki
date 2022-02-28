@@ -231,7 +231,7 @@ Those correspond to the behaviours described in the help string returned by the
 
 Here is an example with the ASN.1 test file provided in the test directory:
 
-    >>> from pycrate_asn1c.proc import *
+    >>> from pycrate_asn1c.asnproc import *
     >>> help(compile_text)
     [...]
     >>> asntxt = open('./test/res/Hardcore.asn').read()
@@ -294,7 +294,7 @@ in [pycrate_asn1c/specdir.py](https://github.com/p1sec/pycrate/blob/master/pycra
 
 It is possible to recompile a single ASN.1 specification, some of them, or
 all of them, with the *generate_all()* function in
-[pycrate_asn1c/proc.py](https://github.com/p1sec/pycrate/blob/master/pycrate_asn1c/proc.py).
+[pycrate_asn1c/asnproc.py](https://github.com/p1sec/pycrate/blob/master/pycrate_asn1c/asnproc.py).
 This function takes a dictionnary as argument, linking destination name to sub-directory name.
 For instance, `{'X2AP': '3GPP_EUTRAN_X2AP_36423', ...}`.
 The default argument is the dictionnary *ASN_SPECS* from the *specdir.py* file.
@@ -304,11 +304,11 @@ and a corresponding entry in the *ASN_SPECS* dictionnary. This will integrate th
 as part of the default ASN.1 modules in the pycrate library.
 
 Finally, it is possible to launch a recompilation of all ASN.1 modules, as set in the 
-*ASN_SPECS* file by simply executing the *proc.py* Python file.
+*ASN_SPECS* file by simply executing the *asnproc.py* Python file.
 This will call *generate_all(ASN_SPECS)* and regenerate all *.py* and *.json* files
 in *pycrate_asn1dir*:
 
-    $ python -m pycrate_asn1c.proc
+    $ python -m pycrate_asn1c.asnproc
     [GEN] LPPa
     [proc] starting with ASN.1 specification: 3GPP_EUTRAN_LPPa_36455
     [proc] module LPPA-CommonDataTypes (oid: [0, 4, 0, 0, 21, 3, 6, 1, 3]): 11 ASN.1 assignments found
