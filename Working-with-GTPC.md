@@ -1,28 +1,39 @@
-# How to encode and decode GTP-C signalling
+# How to encode and decode GTP signalling
 
-## Module handling GTP-C
-Only version 2 of the GTP-C protocol is supported currently (2022/02), as defined in
-the 3GPP specification [TS 29.274](https://www.3gpp.org/DynaReport/29274.htm).
-This is the protocol mostly used within 4G core networks to manage subscribers' sessions,
-between the MME, S-GW and P-GW. More interfaces are also relying on GTPv2-C, this can be seen from 
-the [GTP-C Type dictionnary](https://github.com/P1sec/pycrate/blob/a2c33338e61ef003ef685d504698a60283255b1b/pycrate_mobile/TS29274_GTPC.py#L98)
-in the pycrate's source.
+## Modules handling GTP
 
-GTPv2-C and PFCP, a newer protocol defined in the 3GPP [TS 29.244](https://www.3gpp.org/DynaReport/29244.htm),
-are very similar in terms of message structure. Therefore, some constructs are shared between the
-[GTPv2-C](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29274_GTPC.py) module 
-and the [PFCP](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29244_PFCP.py) one.
+There are 3 modules for dealing with GTP, available in pycrate:
+- [TS29060_GTP](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29060_GTP.py): it implements the GTP-C version 1 protocol, as used in 2G-3G networks and defined in the 3GPP TS [29.060](https://www.3gpp.org/DynaReport/29060.htm) specification
+- [TS29274_GTPC](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29274_GTPC.py): it implements the GTP-C version 2 protocol, as used in 4G networks and defined in the 3GPP TS [29.274](https://www.3gpp.org/DynaReport/29274.htm) specification
+- [TS29281_GTPU](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29281_GTPU.py): it implements the GTP-U protocol, as used in 2G-3G-4G-5G networks and defined in the 3GPP TS [29.281](https://www.3gpp.org/DynaReport/29281.htm) specification
 
-Basically, a GTPv2-C message is made of a header and a sequence of information elements; some are mandatory, others are optional.
-Each information element is structured in a Type-Length-Value fashion, with some subtleties:
-There is an additional `Instance` field after the length prefix, coded on 8 bits (with 4 spare ones), 
-and the type can eventually be extended to 16 bits.
+Additionally, the recent Packet Forwarding Control Protocol (PFCP) is implemented in the [TS29244_PFCP](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29244_PFCP.py) module, what corresponds to the specification TS [29.244](https://www.3gpp.org/DynaReport/29244.htm).
+It is used to control UPF in 5G networks, and eventually in some 4G networks too.
+GTP-C v2 and PFCP are very similar in terms of message structure. Therefore some constructs are shared between the two modules.
+The historical GTP version 0 protocol, defined in the TS 09.60 specification, is not supported (yet).
+
+Generally, GTPv0 and GTPv1 are used between SGSN and GGSN, while GTPv2 is used between MME, SGW and PGW. For the cellular User-Plane encapsulation, GTP-U is used accross many equipments from 2G to 5G networks: SGSN-GGSN in 2G, but also RNC-SGSN-GGSN in 3G, eNodeB-SGW-PGW in 4G and gNodeB-UPF in 5G.
+Those protocols, especially the most recent versions, can also be used on some other interfaces, as visible in the [GTPv2-C Type dictionnary](https://github.com/P1sec/pycrate/blob/b3184d74629c3a90a4961049d56154b6e5201a1b/pycrate_mobile/TS29274_GTPC.py#L109).
+
+Basically, a GTP-C or PFCP message is made of a header and a sequence of information elements; some are mandatory, others are optional (or conditional).
+Each information element is structured in a Type-Value (in GTP-C v1 only) or Type-Length-Value fashion, with some subtleties:
+- The Type is originally coded on 8 bits but a mechanism exists to extend it to 16 bits (except in PFCP, where it is always on 16 bits).
+- In GTP-C v1, the order of IEs is fixed, and several IEs of the same type can appear sequentially in a message.
+- In GTP-C v2 and PFCP, the order of IEs is not fixed. In GTP-C v2, an Instance indication is added to the Type of each IE, so that several IEs of the same type can be set in a message.
+- In GTP-C v2 and PFCP, grouped IEs can be set within an IE, leading to nested structures. In GTP-C v2, those grouped IEs have a locally-defined IE's Type.
 
 
-## Decoding GTPv2-C messages
-In order to decode GTPv2-C messages, the easiest is to use the main parsing function `parse_GTPC()`, which takes a buffer
-and returns a 2-tuple: the parsed message structure (or None if the parsing failed completely) and an error code (0 if everything went fine,
-or a code we would return as an error cause to a GTP-C endpoint).
+## Decoding GTP-C v2 messages
+
+In order to decode GTP-C v2 messages, the easiest is to use the main parsing function `parse_GTPC()` from module _TS29274\_GTPC_,
+which takes a buffer and returns a 2-tuple: the parsed message structure (or None if the parsing failed completely) and an error code 
+(0 if everything went fine, or a code which is common to the 3 control protocols: GTP-C v1, GTP-C v2 and PFCP).
+
+The possible error codes are the following:
+- `ERR_PFCP_BUF_TOO_SHORT`: 1
+- `ERR_PFCP_BUF_INVALID`: 2
+- `ERR_PFCP_TYPE_NONEXIST`: 3
+- `ERR_PFCP_MAND_IE_MISS`: 4
 
 ```
 In [1]: from pycrate_mobile.TS29274_GTPC import *                                                                                                        
@@ -40,7 +51,7 @@ In [5]: Err # no error while decoding the buffer
 Out[5]: 0
 
 In [6]: print(Msg.show())                                                                                                                                
-### CreateSessionRequest ###
+### CreateSessionReq ###
  ### GTPCHdr ###
   <Version : 2>
   <P : 0>
@@ -52,35 +63,35 @@ In [6]: print(Msg.show())
   <TEID : 0x00123456>
   <SeqNum : 123456>
   <spare : 0>
-     ### CreateSessionRequestIEs ###
+     ### CreateSessionReqIEs ###
       ### IMSI ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 1 (International Mobile Subscriber Identity (IMSI))>
         <Len : 8>
         <spare : 0>
         <Inst : 0>
-           <IMSI : 001010987654321>
+           <Data : 001010987654321>
       ### MSISDN ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 76 (MSISDN)>
         <Len : 5>
         <spare : 0>
         <Inst : 0>
-           <MSISDN : 1122334455>
+           <Data : 1122334455>
       ### MEI ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 75 (Mobile Equipment Identity (MEI))>
         <Len : 8>
         <spare : 0>
         <Inst : 0>
-           <MEI : 1122334455667788>
+           <Data : 1122334455667788>
       ### ULI ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 86 (User Location Information (ULI))>
         <Len : 13>
         <spare : 0>
         <Inst : 0>
-           ### ULI ###
+           ### Data ###
             ### Flags ###
              <ExtMacroENBID : 0>
              <MacroENBID : 0>
@@ -99,112 +110,97 @@ In [6]: print(Msg.show())
              <ECI : 0x9988770>
             <ext : 0x>
       ### ServingNetwork ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 83 (Serving Network)>
         <Len : 3>
         <spare : 0>
         <Inst : 0>
-           ### ServingNetwork ###
+           ### Data ###
             <PLMN : 00101>
             <ext : 0x>
       ### RATType ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 82 (RAT Type)>
         <Len : 1>
         <spare : 0>
         <Inst : 0>
-           ### RATType ###
+           ### Data ###
             <Val : 6 (EUTRAN (WB-E-UTRAN))>
             <ext : 0x>
       ### SenderFTEIDforControlPlane ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 87 (Fully Qualified Tunnel Endpoint Identifier (F-TEID))>
         <Len : 9>
         <spare : 0>
         <Inst : 0>
-           ### FTEID ###
+           ### Data ###
             <V4 : 1>
             <V6 : 0>
             <IF : 6 (S5/S8 SGW GTP-C interface)>
             <TEID_GREKey : 0x12345678>
-            <IPv4Addr : 0xac141e28>
+            <IPv4Addr : 172.20.30.40>
             <ext : 0x>
       ### APN ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 71 (Access Point Name (APN))>
         <Len : 35>
         <spare : 0>
         <Inst : 0>
-           ### APN ###
-            ### APNItem ###
-             <Len : 6>
-             <Value : b'my-apn'>
-            ### APNItem ###
-             <Len : 8>
-             <Value : b'test-mno'>
-            ### APNItem ###
-             <Len : 6>
-             <Value : b'mnc001'>
-            ### APNItem ###
-             <Len : 6>
-             <Value : b'mcc001'>
-            ### APNItem ###
-             <Len : 4>
-             <Value : b'gprs'>
+           <Data : my-apn.test-mno.mnc001.mcc001.gprs>
       ### SelectionMode ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 128 (Selection Mode)>
         <Len : 1>
         <spare : 0>
         <Inst : 0>
-           ### SelectionMode ###
+           ### Data ###
             <spare : 0>
             <Val : 1 (MS provided APN, subscription not verified)>
             <ext : 0x>
       ### PDNType ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 99 (PDN Type)>
         <Len : 1>
         <spare : 0>
         <Inst : 0>
-           ### PDNType ###
+           ### Data ###
             <spare : 0>
             <Val : 1 (IPv4)>
       ### PAA ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 79 (PDN Address Allocation (PAA))>
         <Len : 5>
         <spare : 0>
         <Inst : 0>
-           ### PAA ###
+           ### Data ###
             <spare : 0>
             <PDNType : 1 (IPv4)>
             <PDNAddress : 0x00000000>
       ### MaximumAPNRestriction ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 127 (APN Restriction)>
         <Len : 1>
         <spare : 0>
         <Inst : 0>
-           ### APNRestriction ###
+           ### Data ###
             <Val : 0>
             <ext : 0x>
       ### AggregateMaximumBitRate ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 72 (Aggregate Maximum Bit Rate (AMBR))>
         <Len : 8>
         <spare : 0>
         <Inst : 0>
-           ### AMBR ###
+           ### Data ###
             <APN-AMBR-UL : 1048576>
             <APN-AMBR-DL : 1048576>
       ### PCO ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 78 (Protocol Configuration Options (PCO))>
         <Len : 26>
         <spare : 0>
         <Inst : 0>
-           ### PCO ###
+           ### Data ###
             <Ext : 1>
             <spare : 0>
             <Prot : 0 (PPP with IP PDP)>
@@ -234,42 +230,42 @@ In [6]: print(Msg.show())
               <Len : 0>
               <Cont : 0x>
       ### BearerContexttobecreated ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 93>
         <Len : 44>
         <spare : 0>
         <Inst : 0>
-       ### CreateSessionRequest_BearerContexttobecreated ###
+       ### Data ###
         ### EPSBearerID ###
-         ### GTPCIEHdr ###
+         ### Hdr ###
           <Type : 73 (EPS Bearer ID (EBI))>
           <Len : 1>
           <spare : 0>
           <Inst : 0>
-             ### EBI ###
+             ### Data ###
               <spare : 0>
               <Val : 5>
               <ext : 0x>
         ### S5S8USGWFTEID ###
-         ### GTPCIEHdr ###
+         ### Hdr ###
           <Type : 87 (Fully Qualified Tunnel Endpoint Identifier (F-TEID))>
           <Len : 9>
           <spare : 0>
           <Inst : 2>
-             ### FTEID ###
+             ### Data ###
               <V4 : 1>
               <V6 : 0>
               <IF : 4 (S5/S8 SGW GTP-U interface)>
               <TEID_GREKey : 0x44554455>
-              <IPv4Addr : 0xac5a5046>
+              <IPv4Addr : 172.90.80.70>
               <ext : 0x>
         ### BearerLevelQoS ###
-         ### GTPCIEHdr ###
+         ### Hdr ###
           <Type : 80 (Bearer Level Quality of Service (Bearer QoS))>
           <Len : 22>
           <spare : 0>
           <Inst : 0>
-             ### BearerQoS ###
+             ### Data ###
               <spare : 0>
               <PCI : 1>
               <PL : 15>
@@ -299,25 +295,25 @@ In [7]: for ie in Msg[1]:
     ...:     print(ie.show()) # iterating over each IE 
     ...:                                                                                                                                                  
     ### IMSI ###
-     ### GTPCIEHdr ###
+     ### Hdr ###
       <Type : 1 (International Mobile Subscriber Identity (IMSI))>
       <Len : 8>
       <spare : 0>
       <Inst : 0>
-         <IMSI : 001010987654321>
+         <Data : 001010987654321>
     ### MSISDN ###
-     ### GTPCIEHdr ###
+     ### Hdr ###
       <Type : 76 (MSISDN)>
       <Len : 5>
       <spare : 0>
       <Inst : 0>
-         <MSISDN : 1122334455>
+         <Data : 1122334455>
     [...]
 ```
 
 
-In the GTPv2-C specification, some IEs are defined as mandatory within a given message. This is however not always honored by some
-implementation. When trying to decode a message which is missing some mandatory IE(s), one will get an exception from pycrate e.g.,
+In the GTP-C v2 specification, some IEs are defined as mandatory within a given message. This is however not always honored by some implementations.
+When trying to decode a message which is missing some mandatory IE(s), one will get an exception from pycrate e.g.,
 `PycrateErr: CreateSessionResponseIEs: missing mandatory IE(s), BearerContextcreated` (or whatever IE is found missing).
 There is a simple mean to manage the check for mandatory IEs, one only needs to configure the `GTPCIEs` class attribute as such:
 
@@ -326,6 +322,7 @@ In[29]: GTPCIEs.VERIF_MAND = False # to disable the check for mandatory IEs
 
 In[30]: GTPCIEs.VERIF_MAND = True # to re-enable it
 ```
+
 
 By doing so, one can eventually decode a GTPv2-C message that is not perfectly compliant to the 3GPP standard.
 Following is an example:
@@ -336,7 +333,7 @@ In [31]: buf = unhexlify('48210033098765430004c800020002005c0003000100074e001c00
 In [32]: Msg, Err = parse_GTPC(buf)                                                                                                                       
 
 In [33]: Err # we were unable to decode the buffer
-Out[33]: 2
+Out[33]: 4
 
 In [34]: Msg                                                                                                                                              
 
@@ -348,7 +345,7 @@ In [37]: Err # the decoding is OK this time
 Out[37]: 0
 
 In [38]: print(Msg.show())                                                                                                                                
-### CreateSessionResponse ###
+### CreateSessionResp ###
  ### GTPCHdr ###
   <Version : 2>
   <P : 0>
@@ -360,14 +357,14 @@ In [38]: print(Msg.show())
   <TEID : 0x09876543>
   <SeqNum : 1224>
   <spare : 0>
-     ### CreateSessionResponseIEs ###
+     ### CreateSessionRespIEs ###
       ### Cause ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 2 (Cause)>
         <Len : 2>
         <spare : 0>
         <Inst : 0>
-           ### Cause ###
+           ### Data ###
             <Val : 92 (User authentication failed)>
             <spare : 0>
             <PCE : 0>
@@ -379,19 +376,19 @@ In [38]: print(Msg.show())
              <spare : 0>
              <Inst : 0>
       ### Recovery ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 3 (Recovery (Restart Counter))>
         <Len : 1>
         <spare : 0>
         <Inst : 0>
-           <Recovery : 7>
+           <Data : 7>
       ### PCO ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 78 (Protocol Configuration Options (PCO))>
         <Len : 28>
         <spare : 0>
         <Inst : 0>
-           ### PCO ###
+           ### Data ###
             <Ext : 1>
             <spare : 0>
             <Prot : 0 (PPP with IP PDP)>
@@ -425,36 +422,36 @@ In [38]: print(Msg.show())
 
 In [39]: GTPCIEs.VERIF_MAND = True # we restore the check for mandatory IEs
 
-In [40]: Msg = CreateSessionResponse()                                                                                                                    
+In [40]: Msg = CreateSessionResp()                                                                                                                    
 
 In [41]: Msg.from_bytes(buf) # Here we can see the exception raised by the decoding routine
 ---------------------------------------------------------------------------
-PycrateErr                                Traceback (most recent call last)
-<ipython-input-41-6d0e00014898> in <module>
-----> 1 Msg.from_bytes(buf)
+GTPCDecErr                                Traceback (most recent call last)
+<ipython-input-25-1552f17aa928> in <module>
+----> 1 Msg.from_bytes(b)
 
 ~/python/pycrate_core/elt.py in from_bytes(self, char)
-    634                          .format(self._name, type(char).__name__)))
-    635         #
---> 636         self._from_char(char)
-    637 
-    638     def to_bytes(self):
+    650                          .format(self._name, type(char).__name__)))
+    651         #
+--> 652         self._from_char(char)
+    653 
+    654     def to_bytes(self):
 
 ~/python/pycrate_mobile/TS29274_GTPC.py in _from_char(self, char)
-   4028         char._lb = char._cur + 8 * len_ies
-   4029         # decode all IEs
--> 4030         self[1]._from_char(char)
-   4031         # restore original char length
-   4032         char._len_bit = char_lb
+   4151         char._lb = char._cur + 8 * len_ies
+   4152         # decode all IEs
+-> 4153         self[1]._from_char(char)
+   4154         # restore original char length
+   4155         char._len_bit = char_lb
 
 ~/python/pycrate_mobile/TS29274_GTPC.py in _from_char(self, char)
-   3956                     self._ie_mand.remove(ie._name)
-   3957             if self._ie_mand:
--> 3958                 raise(PycrateErr('{0}: missing mandatory IE(s), {1}'\
-   3959                       .format(self._name, ', '.join(sorted(self._ie_mand)))))
-   3960 
+   4056                 self._ie_mand.discard( (ie[0]['Type'].get_val(), ie[0]['Inst'].get_val()) )
+   4057             if self._ie_mand:
+-> 4058                 raise(GTPCDecErr('{0}: missing mandatory IE(s), {1}'\
+   4059                       .format(self._name, ', '.join([self.MAND[k][1] for k in self._ie_mand]))))
+   4060 
 
-PycrateErr: CreateSessionResponseIEs: missing mandatory IE(s), BearerContextcreated
+GTPCDecErr: CreateSessionRespIEs: missing mandatory IE(s), BearerContextcreated
 ```
 
 
@@ -462,47 +459,28 @@ It is also possible to only decode the header by instantiating the `GTPCHdr` cla
 Beware however, that depending of the message type, some specific internal nested IE structures are locally defined for specific messages' type,
 and will not be handled correctly by this generic `GTPCIEs` class.
 
-Finally, in case we want to manipulate a given GTPv2-C message, we can use one of the class from the 
-[GTPCDispatcher](https://github.com/P1sec/pycrate/blob/a2c33338e61ef003ef685d504698a60283255b1b/pycrate_mobile/TS29274_GTPC.py#L7324)
+Finally, in case we want to manipulate a given GTP-C v2 message, we can use one of the class from the 
+[GTPCDispatcher](https://github.com/P1sec/pycrate/blob/b3184d74629c3a90a4961049d56154b6e5201a1b/pycrate_mobile/TS29274_GTPC.py#L7454)
 
 
-## Encoding GTPv2-C messages
+## Encoding GTP-C v2 messages
 
-GTPv2-C messages can be quite complex, and like with any complex protocol, we need to know exactly what to put in the message when crafting it.
-Some automation is carried by pycrate for length prefixes and few other parameters, but this is still required for the developper to know what values
-to put in most of the fields and information elements in the message.
+GTP-C v2 messages can be quite complex, and like with any complex protocol, we need to know exactly what to put in the message when crafting it.
+Some automation is carried by pycrate for length prefixes and few other parameters, but this is still required for the developper to know what values to put in most of the fields and information elements in the message.
 
-When instantiating a GTPv2-C class, by default we only get the header set in the structure. We then need to set each IE one by one.
-Here is an example:
+When instantiating a GTP-C v2 class, without any arguments, by default we get the header set in the structure plus all the mandatory IEs with default (or dummy) values.
+We can also pass a structured value for both the header and IEs, so that the message class gets instantiated with the provided values and is ready to be encoded.
+
+Here is an example with no value, where all mandatory IEs are setup with default values:
+
 ```
 In [2]: from pycrate_mobile.TS29274_GTPC import *                                                                                                         
 
-In [3]: Msg = CreateBearerRequest(val={'GTPCHdr': {'TEID': 0x12345, 'SeqNum': 12345}})
+In [3]: Msg = CreateBearerReq()
 
-In [4]: print(Msg.show())                                                                                                                                 
-### CreateBearerRequest ###
- ### GTPCHdr ###
-  <Version : 2>
-  <P : 0>
-  <T : 1>
-  <MP : 0>
-  <spare : 0>
-  <Type : 95 (Create Bearer Request)>
-  <Len : 8>
-  <TEID : 0x00012345>
-  <SeqNum : 12345>
-  <spare : 0>
-     ### CreateBearerRequestIEs ###
-```
+In [4]: print(Msg.show())
 
-From there, we can initialize all (and only) mandatory IEs with the `init_ies()` method.
-This is just a matter of filling them with appropriate value to get a compliant message.
-
-```
-In [5]: Msg[1].init_ies() # setting all mandatory IEs with dummy / default values                                                                                     
-
-In [6]: print(Msg.show())                                                                                                                                   
-### CreateBearerRequest ###
+### CreateBearerReq ###
  ### GTPCHdr ###
   <Version : 2>
   <P : 0>
@@ -511,44 +489,44 @@ In [6]: print(Msg.show())
   <spare : 0>
   <Type : 95 (Create Bearer Request)>
   <Len : 53>
-  <TEID : 0x00012345>
-  <SeqNum : 12345>
+  <TEID : 0x00000000>
+  <SeqNum : 0>
   <spare : 0>
-     ### CreateBearerRequestIEs ###
+     ### CreateBearerReqIEs ###
       ### LinkedEPSBearerID ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 73 (EPS Bearer ID (EBI))>
         <Len : 1>
         <spare : 0>
         <Inst : 0>
-           ### EBI ###
+           ### Data ###
             <spare : 0>
             <Val : 5>
             <ext : 0x>
       ### BearerContext ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 93>
         <Len : 36>
         <spare : 0>
         <Inst : 0>
-           ### CreateBearerRequest_BearerContext ###
+           ### Data ###
             ### EPSBearerID ###
-             ### GTPCIEHdr ###
+             ### Hdr ###
               <Type : 73 (EPS Bearer ID (EBI))>
               <Len : 1>
               <spare : 0>
               <Inst : 0>
-                 ### EBI ###
+                 ### Data ###
                   <spare : 0>
                   <Val : 5>
                   <ext : 0x>
             ### BearerLevelQoS ###
-             ### GTPCIEHdr ###
+             ### Hdr ###
               <Type : 80 (Bearer Level Quality of Service (Bearer QoS))>
               <Len : 22>
               <spare : 0>
               <Inst : 0>
-                 ### BearerQoS ###
+                 ### Data ###
                   <spare : 0>
                   <PCI : 0>
                   <PL : 0>
@@ -561,65 +539,169 @@ In [6]: print(Msg.show())
                   <GuaranteedBitRateDL : 0>
                   <ext : 0x>
             ### TFT ###
-             ### GTPCIEHdr ###
+             ### Hdr ###
               <Type : 84 (EPS Bearer Level Traffic Flow Template (Bearer TFT))>
               <Len : 1>
               <spare : 0>
               <Inst : 0>
-                 ### BearerTFT ###
+                 ### Data ###
                   <Opcode : 0 (Ignore this IE)>
                   <E : 0 (no parameters list)>
                   <NumPktFilters : 0>
                   ### PktFilters ###
-```
-
-In this example, there are 2 IEs that we can access by their index:
 
 ```
-In [9]: Msg[1][0][1]                                                                                                                                        
-Out[9]: <EBI : <spare : 0><Val : 5><ext : 0x>>
 
-In [10]: Msg[1][1][1]                                                                                                                                       
-Out[10]: <CreateBearerRequest_BearerContext : <EPSBearerID : <GTPCIEHdr : <Type : 73 (EPS Bearer ID (EBI))><Len : 1><spare : 0><Inst : 0><TypeExt [transparent] : 0>><EBI : <spare : 0><Val : 5><ext : 0x>>><BearerLevelQoS : <GTPCIEHdr : <Type : 80 (Bearer Level Quality of Service (Bearer QoS))><Len : 22><spare : 0><Inst : 0><TypeExt [transparent] : 0>><BearerQoS : <spare : 0><PCI : 0><PL : 0><spare : 0><PVI : 0><QCI : 9><MaxBitRateUL : 10000><MaxBitRateDL : 10000><GuaranteedBitRateUL : 0><GuaranteedBitRateDL : 0><ext : 0x>>><TFT : <GTPCIEHdr : <Type : 84 (EPS Bearer Level Traffic Flow Template (Bearer TFT))><Len : 1><spare : 0><Inst : 0><TypeExt [transparent] : 0>><BearerTFT : <Opcode : 0 (Ignore this IE)><E : 0 (no parameters list)><NumPktFilters : 0><PktFilterIds [transparent] : ><PktFilters : ><Parameters [transparent] : >>>>
-```
 
-As we have here GTPCIEs into GTPCIEs (also called Grouped IEs in the specification, or nested IEs), we can do the same enumeration 
-for the content of the `BearerContext` IE:
+When values for IEs are provided, the behaviour is to add mandatory IEs with default values when those mandatory IEs are not set from the values provided.
+Here is an example where we set explicitely the `ChargingCharacteristics` and the `BearerContext`, and the IE `LinkedEPSBearerID` gets automatically added as it is a mandatory one:
 
 ```
-In [15]: Msg[1][1][1][0][1]                                                                                                                                 
-Out[15]: <EBI : <spare : 0><Val : 5><ext : 0x>>
+In [16]: val = {'GTPCHdr': {'TEID': 0x12341234, 'SeqNum': 0x000102}, 'CreateBearerReqIEs': [{'Hdr': {'Type': 95}, 'Data': {'Val': 0x1122}}, {'Hdr': {'Type': 93}, 'Data': [{'Hdr': {'Type': 73}, 'Data': {'Val': 6}}]}]}
 
-In [16]: Msg[1][1][1][1][1]                                                                                                                                 
-Out[16]: <BearerQoS : <spare : 0><PCI : 0><PL : 0><spare : 0><PVI : 0><QCI : 9><MaxBitRateUL : 10000><MaxBitRateDL : 10000><GuaranteedBitRateUL : 0><GuaranteedBitRateDL : 0><ext : 0x>>
+In [17]: Msg = CreateBearerReq(val=val)
 
-In [17]: Msg[1][1][1][2][1]                                                                                                                                 
-Out[17]: <BearerTFT : <Opcode : 0 (Ignore this IE)><E : 0 (no parameters list)><NumPktFilters : 0><PktFilterIds [transparent] : ><PktFilters : ><Parameters [transparent] : >>
+In [18]: print(Msg.show())               
+### CreateBearerReq ###
+ ### GTPCHdr ###
+  <Version : 2>
+  <P : 0>
+  <T : 1>
+  <MP : 0>
+  <spare : 0>
+  <Type : 95 (Create Bearer Request)>
+  <Len : 59>
+  <TEID : 0x12341234>
+  <SeqNum : 258>
+  <spare : 0>
+     ### CreateBearerReqIEs ###
+      ### ChargingCharacteristics ###
+       ### Hdr ###
+        <Type : 95 (Charging Characteristics)>
+        <Len : 2>
+        <spare : 0>
+        <Inst : 0>
+           ### Data ###
+            <Val : 0x1122>
+            <ext : 0x>
+      ### BearerContext ###
+       ### Hdr ###
+        <Type : 93>
+        <Len : 36>
+        <spare : 0>
+        <Inst : 0>
+           ### Data ###
+            ### EPSBearerID ###
+             ### Hdr ###
+              <Type : 73 (EPS Bearer ID (EBI))>
+              <Len : 1>
+              <spare : 0>
+              <Inst : 0>
+                 ### Data ###
+                  <spare : 0>
+                  <Val : 6>
+                  <ext : 0x>
+            ### BearerLevelQoS ###
+             ### Hdr ###
+              <Type : 80 (Bearer Level Quality of Service (Bearer QoS))>
+              <Len : 22>
+              <spare : 0>
+              <Inst : 0>
+                 ### Data ###
+                  <spare : 0>
+                  <PCI : 0>
+                  <PL : 0>
+                  <spare : 0>
+                  <PVI : 0>
+                  <QCI : 9>
+                  <MaxBitRateUL : 10000>
+                  <MaxBitRateDL : 10000>
+                  <GuaranteedBitRateUL : 0>
+                  <GuaranteedBitRateDL : 0>
+                  <ext : 0x>
+            ### TFT ###
+             ### Hdr ###
+              <Type : 84 (EPS Bearer Level Traffic Flow Template (Bearer TFT))>
+              <Len : 1>
+              <spare : 0>
+              <Inst : 0>
+                 ### Data ###
+                  <Opcode : 0 (Ignore this IE)>
+                  <E : 0 (no parameters list)>
+                  <NumPktFilters : 0>
+                  ### PktFilters ###
+      ### LinkedEPSBearerID ###
+       ### Hdr ###
+        <Type : 73 (EPS Bearer ID (EBI))>
+        <Len : 1>
+        <spare : 0>
+        <Inst : 0>
+           ### Data ###
+            <spare : 0>
+            <Val : 5>
+            <ext : 0x>
 ```
 
-And we can set each IE content by providing values according to each IE structure, e.g.:
+
+Note that, for every IE, it is always possible to provide the Data value as raw buffer, or as structured value:
 
 ```
-In [23]: Msg[1][1][1][1][1].set_val({'PCI': 1, 'PL': 1, 'PVI': 1, 'QCI': 7, 'MaxBitRateUL': 100000, 'MaxBitRateDL': 100000})                                
+In [22]: val = {'GTPCHdr': {'TEID': 0x12341234, 'SeqNum': 0x000102}, 'CreateBearerReqIEs': [{'Hdr': {'Type': 95}, 'Data': {'Val': 0x1122}}, {'Hdr': {'Type': 93}, 'Data': b'ABCDEFGHIJKL'}]}
 
-In [24]: Msg[1][1][1][1][1]                                                                                                                                 
-Out[24]: <BearerQoS : <spare : 0><PCI : 1><PL : 1><spare : 0><PVI : 1><QCI : 7><MaxBitRateUL : 100000><MaxBitRateDL : 100000><GuaranteedBitRateUL : 0><GuaranteedBitRateDL : 0><ext : 0x>>
+In [23]: Msg = CreateBearerReq(val=val)
+
+In [24]: print(Msg.show())            
+### CreateBearerReq ###
+ ### GTPCHdr ###
+  <Version : 2>
+  <P : 0>
+  <T : 1>
+  <MP : 0>
+  <spare : 0>
+  <Type : 95 (Create Bearer Request)>
+  <Len : 35>
+  <TEID : 0x12341234>
+  <SeqNum : 258>
+  <spare : 0>
+     ### CreateBearerReqIEs ###
+      ### ChargingCharacteristics ###
+       ### Hdr ###
+        <Type : 95 (Charging Characteristics)>
+        <Len : 2>
+        <spare : 0>
+        <Inst : 0>
+           ### Data ###
+            <Val : 0x1122>
+            <ext : 0x>
+      ### BearerContext ###
+       ### Hdr ###
+        <Type : 93>
+        <Len : 12>
+        <spare : 0>
+        <Inst : 0>
+           <Data : 0x4142434445464748494a4b4c>
+      ### LinkedEPSBearerID ###
+       ### Hdr ###
+        <Type : 73 (EPS Bearer ID (EBI))>
+        <Len : 1>
+        <spare : 0>
+        <Inst : 0>
+           ### Data ###
+            <spare : 0>
+            <Val : 5>
+            <ext : 0x>
 ```
 
-If we want to set the infamous `BearerTFT` sub-IE, we need however to go through the almighty 
-[structure](https://github.com/P1sec/pycrate/blob/034be6d918cb4599673919bde0d5f2fab592c3ac/pycrate_mobile/TS24008_IE.py#L3424) 
-from the TS 24.008 specification.
 
-
-One can also initialize all defined IEs for a given message type, including all optional ones, with `wopt=True` passed as argument.
-In this case, all optional IEs, including nested IEs are all set to default (or dummy) values.
-This way, we obtain something like the largest (or richest) possible GTPv2-C message, while still staying compliant to the specification.
+There is also a method `init_ies(wopt=False, wpriv=False)` bound to every GTPCIEs class that enables to reinitialize the sequence of IEs with mandatory only ones, 
+or including all optional ones, the private one respectively. Beware that this method clears all IEs values that were set in the message.
+This way, we obtain something like the largest (or richest) possible GTP-C message, while still staying compliant to the specification, by including all optional IEs:
 
 ```
-In [27]: Msg[1].init_ies(wopt=True)                                                                                                                         
+In [5]: Msg[1].init_ies(wopt=True)
 
-In [28]: print(Msg.show())                                                                                                                                  
-### CreateBearerRequest ###
+In [6]: print(Msg.show())
+### CreateBearerReq ###
  ### GTPCHdr ###
   <Version : 2>
   <P : 0>
@@ -631,45 +713,92 @@ In [28]: print(Msg.show())
   <TEID : 0x00000000>
   <SeqNum : 0>
   <spare : 0>
-     ### CreateBearerRequestIEs ###
+     ### CreateBearerReqIEs ###
       ### LinkedEPSBearerID ###
-       ### GTPCIEHdr ###
+       ### Hdr ###
         <Type : 73 (EPS Bearer ID (EBI))>
         <Len : 1>
         <spare : 0>
         <Inst : 0>
-           ### EBI ###
+           ### Data ###
             <spare : 0>
             <Val : 5>
             <ext : 0x>
-      ### BearerContext ###
-       ### GTPCIEHdr ###
-        <Type : 93>
-        <Len : 142>
+      [...]
+      ### PGWChangeInfo ###
+       ### Hdr ###
+        <Type : 214>
+        <Len : 12>
         <spare : 0>
         <Inst : 0>
-           ### CreateBearerRequest_BearerContext ###
-            ### EPSBearerID ###
-             ### GTPCIEHdr ###
-              <Type : 73 (EPS Bearer ID (EBI))>
-              <Len : 1>
+           ### Data ###
+            ### AlternativePGWCSMFIPAddress ###
+             ### Hdr ###
+              <Type : 74 (IP Address)>
+              <Len : 0>
               <spare : 0>
               <Inst : 0>
-                 ### EBI ###
-                  <spare : 0>
-                  <Val : 5>
-                  <ext : 0x>
-            [...]
+                 <Data : b''>
+            ### NewPGWCSMFIPAddress ###
+             ### Hdr ###
+              <Type : 74 (IP Address)>
+              <Len : 0>
+              <spare : 0>
+              <Inst : 1>
+                 <Data : b''>
             ### PGWSetFQDN ###
-             ### GTPCIEHdr ###
+             ### Hdr ###
               <Type : 215 (PGW Set FQDN)>
               <Len : 0>
               <spare : 0>
               <Inst : 0>
-                 ### PGWSetFQDN ###
-                  ### FQDN ###
+                 ### Data ###
+                  <FQDN : >
                   <ext : 0x>
+
 ```
+
+
+With only the mandatory IEs in a _CreateBearerRequest_ message, there are only 2 IEs. In GTP-C v2 and PFCP, IEs are structured in a `Sequence()`,
+which requires to access each IE by its index. While in GTP-C v1, IEs are structured in an `Envelope()`, which enables to access each IE by its name additionally.
+
+```
+In [9]: Msg[1][0][1]
+Out[9]: <Data : <spare : 0><Val : 5><ext : 0x>>
+
+In [10]: Msg[1][1][1]
+Out[10]: <Data : <EPSBearerID : <Hdr : <Type : 73 (EPS Bearer ID (EBI))><Len : 1><spare : 0><Inst : 0><TypeExt [transparent] : 0>><Data : <spare : 0><Val : 5><ext : 0x>>><BearerLevelQoS : <Hdr : <Type : 80 (Bearer Level Quality of Service (Bearer QoS))><Len : 22><spare : 0><Inst : 0><TypeExt [transparent] : 0>><Data : <spare : 0><PCI : 0><PL : 0><spare : 0><PVI : 0><QCI : 9><MaxBitRateUL : 10000><MaxBitRateDL : 10000><GuaranteedBitRateUL : 0><GuaranteedBitRateDL : 0><ext : 0x>>><TFT : <Hdr : <Type : 84 (EPS Bearer Level Traffic Flow Template (Bearer TFT))><Len : 1><spare : 0><Inst : 0><TypeExt [transparent] : 0>><Data : <Opcode : 0 (Ignore this IE)><E : 0 (no parameters list)><NumPktFilters : 0><PktFilterIds [transparent] : ><PktFilters : ><Parameters [transparent] : >>>>
+
+```
+
+As we have here GTPCIEs into GTPCIEs for the _BearerContext_ IE (also called Grouped IEs in the specification, or nested IEs),
+we can do the same enumeration for the content of the IE:
+
+```
+In [15]: Msg[1][1][1][0][1]                                                                                                                                 
+Out[15]: <EBI : <spare : 0><Val : 5><ext : 0x>>
+
+In [16]: Msg[1][1][1][1][1]                                                                                                                                 
+Out[16]: <Data : <spare : 0><PCI : 0><PL : 0><spare : 0><PVI : 0><QCI : 9><MaxBitRateUL : 10000><MaxBitRateDL : 10000><GuaranteedBitRateUL : 0><GuaranteedBitRateDL : 0><ext : 0x>>
+
+In [17]: Msg[1][1][1][2][1]                                                                                                                                 
+Out[17]: <Data : <Opcode : 0 (Ignore this IE)><E : 0 (no parameters list)><NumPktFilters : 0><PktFilterIds [transparent] : ><PktFilters : ><Parameters [transparent] : >>
+```
+
+
+And we can set each IE content by providing values according to each IE structure, e.g.:
+
+```
+In [23]: Msg[1][1][1][1][1].set_val({'PCI': 1, 'PL': 1, 'PVI': 1, 'QCI': 7, 'MaxBitRateUL': 100000, 'MaxBitRateDL': 100000})                                
+
+In [24]: Msg[1][1][1][1][1]                                                                                                                                 
+Out[24]: <Data : <spare : 0><PCI : 1><PL : 1><spare : 0><PVI : 1><QCI : 7><MaxBitRateUL : 100000><MaxBitRateDL : 100000><GuaranteedBitRateUL : 0><GuaranteedBitRateDL : 0><ext : 0x>>
+```
+
+
+If we want to set the infamous `BearerTFT` sub-IE, we need however to go through the almighty 
+[structure](https://github.com/P1sec/pycrate/blob/a8e0701a22a26ea53c54c4c0b0ff99f40f3e495f/pycrate_mobile/TS24008_IE.py#L3492) 
+from the TS 24.008 specification.
 
 We can also add or remove individual IE one by one within a message, by using the `add_ie()` and `rem_ie()` methods,
 providing the IE type and optionally instance and value:
@@ -701,7 +830,7 @@ In [29]: print(Msg[1][-1][1].show())
                ### FQDN ###
                <ext : 0x>
 
-In [30]: Msg[1].rem_ie(214) # removing the CreateBearerRequest_PGWChangeInfo IE
+In [30]: Msg[1].rem_ie(214) # removing the PGWChangeInfo IE
 
 In [31]: print(Msg[1][-1][1].show())                                                                                                                      
         ### CreateBearerRequest_LoadControlInformation ###
@@ -735,116 +864,46 @@ In [32]: Msg[1][1][1].rem_ie(94) # removing the ChargingID IE nested in the Bear
 ```
 
 
-Finally, this would not be complete if we always add to go through calling individual methods for each IE. There is also the alternative way
-to set the complete message by passing all required values at instantiation. This requires however that the developper knows exactly the structure
-of each IE to set it properly from the beginning.
+## Dealing with PFCP and GTP-C version 1
 
-```
-In [34]: from socket import inet_aton 
+The PFCP protocol structure is very close to the GTP-C v2 one. Therefore, the way to handle message encoding and decoding is almost the same as with GTP-C v2.
+The few differences are with the header and IE field names, which are different ; it's not the same protocol, after all.
 
-In [35]: Msg = CreateBearerRequest(val={
-    ...:     'GTPCHdr': {'TEID': 0x12345, 'SeqNum': 12345},
-    ...:     'CreateBearerRequestIEs': [ 
-    ...:       {'GTPCIEHdr': {'Type': 73}, 'EBI': {'Val': 12}}, 
-    ...:       {'GTPCIEHdr': {'Type': 93}, 'CreateBearerRequest_BearerContext': [ 
-    ...:           {'GTPCIEHdr': {'Type': 73}, 'EBI': {'Val': 12}}, 
-    ...:           {'GTPCIEHdr': {'Type': 80}, 'BearerQoS': {'PCI': 1, 'PL': 1, 'PVI': 1, 'QCI': 7, 'MaxBitRateUL': 100000, 'MaxBitRateDL': 100000}}, 
-    ...:           {'GTPCIEHdr': {'Type': 84}, 'BearerTFT': {'Opcode': 1}}]}, 
-    ...:       {'GTPCIEHdr': {'Type': 87}, 'FTEID': {'V4': 1, 'IPv4Addr': inet_aton('10.11.12.13'), 'TEID_GREKey': 0x99887766}} 
-    ...:       ]}) 
-    ...:                                                                                                                                                  
+The GTP-C version 1 protocol is also close to version 2, but with the main difference that IEs are all stored in an Envelope, with a fixed order.
+Optional IEs are by default set as transparent. IEs can therefore be selected by their name, instead of their index as in version 2.
+For this reason too, the value passed to any `GTPIEs` subclass in GTP-C v1 can be a dict with {IE name: IE value}, instead of a list of IE value.
 
-In [36]: print(Msg.show())                                                                                                                                
-### CreateBearerRequest ###
- ### GTPCHdr ###
-  <Version : 2>
-  <P : 0>
-  <T : 1>
-  <MP : 0>
-  <spare : 0>
-  <Type : 95 (Create Bearer Request)>
-  <Len : 66>
-  <TEID : 0x00012345>
-  <SeqNum : 12345>
-  <spare : 0>
-     ### CreateBearerRequestIEs ###
-      ### LinkedEPSBearerID ###
-       ### GTPCIEHdr ###
-        <Type : 73 (EPS Bearer ID (EBI))>
-        <Len : 1>
-        <spare : 0>
-        <Inst : 0>
-           ### EBI ###
-            <spare : 0>
-            <Val : 12>
-            <ext : 0x>
-      ### BearerContext ###
-       ### GTPCIEHdr ###
-        <Type : 93>
-        <Len : 36>
-        <spare : 0>
-        <Inst : 0>
-           ### CreateBearerRequest_BearerContext ###
-            ### EPSBearerID ###
-             ### GTPCIEHdr ###
-              <Type : 73 (EPS Bearer ID (EBI))>
-              <Len : 1>
-              <spare : 0>
-              <Inst : 0>
-                 ### EBI ###
-                  <spare : 0>
-                  <Val : 12>
-                  <ext : 0x>
-            ### BearerLevelQoS ###
-             ### GTPCIEHdr ###
-              <Type : 80 (Bearer Level Quality of Service (Bearer QoS))>
-              <Len : 22>
-              <spare : 0>
-              <Inst : 0>
-                 ### BearerQoS ###
-                  <spare : 0>
-                  <PCI : 1>
-                  <PL : 1>
-                  <spare : 0>
-                  <PVI : 1>
-                  <QCI : 7>
-                  <MaxBitRateUL : 100000>
-                  <MaxBitRateDL : 100000>
-                  <GuaranteedBitRateUL : 0>
-                  <GuaranteedBitRateDL : 0>
-                  <ext : 0x>
-            ### TFT ###
-             ### GTPCIEHdr ###
-              <Type : 84 (EPS Bearer Level Traffic Flow Template (Bearer TFT))>
-              <Len : 1>
-              <spare : 0>
-              <Inst : 0>
-                 ### BearerTFT ###
-                  <Opcode : 1 (Create new TFT)>
-                  <E : 0 (no parameters list)>
-                  <NumPktFilters : 0>
-                  ### PktFilters ###
-      ### GTPCIE ###
-       ### GTPCIEHdr ###
-        <Type : 87 (Fully Qualified Tunnel Endpoint Identifier (F-TEID))>
-        <Len : 9>
-        <spare : 0>
-        <Inst : 0>
-           ### FTEID ###
-            <V4 : 1>
-            <V6 : 0>
-            <IF : 0 (S1-U eNodeB GTP-U interface)>
-            <TEID_GREKey : 0x99887766>
-            <IPv4Addr : 0x0a0b0c0d>
-            <ext : 0x>
+For the decoding step, there are similar parsing functions provided in each modules and dictionnaries providing every message classes, respectively:
+- `parse_PFCP(buf)` and `PFCPDispatcher` for the PFCP protocol
+- `parse_GTP(buf)` for the GTP-C v1 protocol
 
-In [37]: Msg.hex()                                                                                                                                        
-Out[37]: '485f00420001234500303900490001000c5d002400490001000c50001600450700000186a000000186a00000000000000000000054000100205700090080998877660a0b0c0d'
-
-In [38]: Msg.to_bytes()                                                                                                                                   
-Out[38]: b'H_\x00B\x00\x01#E\x0009\x00I\x00\x01\x00\x0c]\x00$\x00I\x00\x01\x00\x0cP\x00\x16\x00E\x07\x00\x00\x01\x86\xa0\x00\x00\x01\x86\xa0\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00T\x00\x01\x00 W\x00\t\x00\x80\x99\x88wf\n\x0b\x0c\r'
-```
+Another subtlelity with GTP-C v1 is that `UpdatePDPCtxtReq` and `UpdatePDPCtxtResp` message structures differ in case they are received by an SGSN or by a GGSN.
+For this reason, two parsing functions, and two message dictionnaries are provided:
+- `parse_GTP_SGSN(buf)` and `GTPDispatcherSGSN` for messages received by an SGSN
+- `parse_GTP_GGSN(buf)` and `GTPDispatcherGGSN` for messages received by a GGSN
 
 
-Now it is up to each developper to use this into an application, such as a S-GW or MME emulator, with all the appropriate subscriber's context management !
+## Dealing with GTP-U
+
+The GTP-U protocol is a bit different from GTP-C. In the earliest GSM time, both GTP-U and GTP-C variants were actually defined as a single protocol.
+However, the User-Plane variant has evolved into a different way: In GTP-U, the only message types available are basically for echo-ing endpoints, 
+and transporting user-plane IP packets (also often called GPDU).
+
+With the extended use of GTP-U not only in cellular core networks, but also in radio access networks (starting in 3G, extended in 4G, and again extended in 5G),
+GTP-U messages are structured in a sensible different way.
+In a GPDU, we have the GTP Header, which is often extended with Header Extensions, embedding _signaling_ information together with the user-plane payload.
+Extensions can be chained. The User-Plane payload is most of the time IP packets, but could also be 5G RLC radio frames in 5G radio access networks.
+
+For the decoding step, a similar function and dictionnary is provided in the module: `parse_GTPU(buf)` and `GTPUDispatcher`.
+
+
+## Going further
+
+This serie of GTP and PFCP protocols remains quite complex, with a long history of changes and extensions.
+Any developer interested in working with pycrate should really try to go check the source code of each module, 
+in order to understand all the tiny greedy details of those protocols.
+There are moreover additional data structures provided, that may help to validate callflows, depending of endpoint engaged in a communications.
+
+As a final note, pycrate provides just ways to encode and decode messages. Then, it is up to each developper to use this into an application,
+such as an SGW or MME emulator, with all the appropriate subscriber's context management (which is _a pain_ to say less) !
 
