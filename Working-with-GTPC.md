@@ -22,6 +22,9 @@ Each information element is structured in a Type-Value (in GTP-C v1 only) or Typ
 - In GTP-C v2 and PFCP, the order of IEs is not fixed. In GTP-C v2, an Instance indication is added to the Type of each IE, so that several IEs of the same type can be set in a message.
 - In GTP-C v2 and PFCP, grouped IEs can be set within an IE, leading to nested structures. In GTP-C v2, those grouped IEs have a locally-defined IE's Type.
 
+To help with visualizing GTP-C message structure, a tool is provided as part of pycrate: `pycrate_gtp_type_info.py`.
+It can help with creating appropriate values for the several GTP-C message classes.
+
 
 ## Decoding GTP-C v2 messages
 
@@ -314,7 +317,7 @@ In [7]: for ie in Msg[1]:
 
 In the GTP-C v2 specification, some IEs are defined as mandatory within a given message. This is however not always honored by some implementations.
 When trying to decode a message which is missing some mandatory IE(s), one will get an exception from pycrate e.g.,
-`PycrateErr: CreateSessionResponseIEs: missing mandatory IE(s), BearerContextcreated` (or whatever IE is found missing).
+`GTPCDecErr: CreateSessionRespIEs: missing mandatory IE(s), BearerContextcreated` (or whatever IE is found missing).
 There is a simple mean to manage the check for mandatory IEs, one only needs to configure the `GTPCIEs` class attribute as such:
 
 ```
@@ -693,8 +696,8 @@ In [24]: print(Msg.show())
 ```
 
 
-There is also a method `init_ies(wopt=False, wpriv=False)` bound to every GTPCIEs class that enables to reinitialize the sequence of IEs with mandatory only ones, 
-or including all optional ones, the private one respectively. Beware that this method clears all IEs values that were set in the message.
+There is also a method `init_ies(wopt=False, wpriv=False)` bound to every GTPCIEs class that enables to reinitialize the sequence of IEs with only mandatory ones, 
+or including all optional ones, the private one respectively. Beware that this method clears all IEs values that were set in the message previously.
 This way, we obtain something like the largest (or richest) possible GTP-C message, while still staying compliant to the specification, by including all optional IEs:
 
 ```
@@ -885,7 +888,7 @@ For this reason, two parsing functions, and two message dictionnaries are provid
 
 ## Dealing with GTP-U
 
-The GTP-U protocol is a bit different from GTP-C. In the earliest GSM time, both GTP-U and GTP-C variants were actually defined as a single protocol.
+The GTP-U protocol is slightly different from GTP-C. In the earliest GSM time, both GTP-U and GTP-C variants were actually defined as a single protocol.
 However, the User-Plane variant has evolved into a different way: In GTP-U, the only message types available are basically for echo-ing endpoints, 
 and transporting user-plane IP packets (also often called GPDU).
 
