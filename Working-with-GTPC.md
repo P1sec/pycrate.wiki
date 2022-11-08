@@ -2,7 +2,8 @@
 
 ## Modules handling GTP
 
-There are 3 modules for dealing with GTP, available in pycrate:
+There are 4 modules for dealing with GTP, available in pycrate:
+- [TS0960_GTPv0](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS0960_GTPv0.py): it implements the GTP-C version 0 legacy protocol, in use in GPRS networks before 3G was deployed, defined in the 3GPP TS [09.60]((https://www.3gpp.org/DynaReport/0960.htm)
 - [TS29060_GTP](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29060_GTP.py): it implements the GTP-C version 1 protocol, as used in 2G-3G networks and defined in the 3GPP TS [29.060](https://www.3gpp.org/DynaReport/29060.htm) specification
 - [TS29274_GTPC](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29274_GTPC.py): it implements the GTP-C version 2 protocol, as used in 4G networks and defined in the 3GPP TS [29.274](https://www.3gpp.org/DynaReport/29274.htm) specification
 - [TS29281_GTPU](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29281_GTPU.py): it implements the GTP-U protocol, as used in 2G-3G-4G-5G networks and defined in the 3GPP TS [29.281](https://www.3gpp.org/DynaReport/29281.htm) specification
@@ -10,7 +11,6 @@ There are 3 modules for dealing with GTP, available in pycrate:
 Additionally, the recent Packet Forwarding Control Protocol (PFCP) is implemented in the [TS29244_PFCP](https://github.com/P1sec/pycrate/blob/master/pycrate_mobile/TS29244_PFCP.py) module, what corresponds to the specification TS [29.244](https://www.3gpp.org/DynaReport/29244.htm).
 It is used to control UPF in 5G networks, and eventually in some 4G networks too.
 GTP-C v2 and PFCP are very similar in terms of message structure. Therefore some constructs are shared between the two modules.
-The historical GTP version 0 protocol, defined in the TS 09.60 specification, is not supported (yet).
 
 Generally, GTPv0 and GTPv1 are used between SGSN and GGSN, while GTPv2 is used between MME, SGW and PGW. For the cellular User-Plane encapsulation, GTP-U is used accross many equipments from 2G to 5G networks: SGSN-GGSN in 2G, but also RNC-SGSN-GGSN in 3G, eNodeB-SGW-PGW in 4G and gNodeB-UPF in 5G.
 Those protocols, especially the most recent versions, can also be used on some other interfaces, as visible in the [GTPv2-C Type dictionnary](https://github.com/P1sec/pycrate/blob/b3184d74629c3a90a4961049d56154b6e5201a1b/pycrate_mobile/TS29274_GTPC.py#L109).
@@ -18,8 +18,8 @@ Those protocols, especially the most recent versions, can also be used on some o
 Basically, a GTP-C or PFCP message is made of a header and a sequence of information elements; some are mandatory, others are optional (or conditional).
 Each information element is structured in a Type-Value (in GTP-C v1 only) or Type-Length-Value fashion, with some subtleties:
 - The Type is originally coded on 8 bits but a mechanism exists to extend it to 16 bits (except in PFCP, where it is always on 16 bits).
-- In GTP-C v1, the order of IEs is fixed, and several IEs of the same type can appear sequentially in a message.
-- In GTP-C v2 and PFCP, the order of IEs is not fixed. In GTP-C v2, an Instance indication is added to the Type of each IE, so that several IEs of the same type can be set in a message.
+- In GTP-C v0 and v1, the order of IEs is fixed, and several IEs of the same type can appear sequentially in a message.
+- In GTP-C v2 and PFCP, the order of IEs is not fixed. In GTP-C v2, an Instance indication is added to the Type of each IE, so that several IEs of the same type can be distinctively used in a message.
 - In GTP-C v2 and PFCP, grouped IEs can be set within an IE, leading to nested structures. In GTP-C v2, those grouped IEs have a locally-defined IE's Type.
 
 To help with visualizing GTP-C message structure, a tool is provided as part of pycrate: `pycrate_gtp_type_info.py`.
@@ -867,17 +867,18 @@ In [32]: Msg[1][1][1].rem_ie(94) # removing the ChargingID IE nested in the Bear
 ```
 
 
-## Dealing with PFCP and GTP-C version 1
+## Dealing with PFCP and GTP-C version 0 and 1
 
 The PFCP protocol structure is very close to the GTP-C v2 one. Therefore, the way to handle message encoding and decoding is almost the same as with GTP-C v2.
 The few differences are with the header and IE field names, which are different ; it's not the same protocol, after all.
 
-The GTP-C version 1 protocol is also close to version 2, but with the main difference that IEs are all stored in an Envelope, with a fixed order.
+The GTP-C version 0 and 1 protocols are also close to version 2, but with the main difference that IEs are all stored in an Envelope, with a fixed order.
 Optional IEs are by default set as transparent. IEs can therefore be selected by their name, instead of their index as in version 2.
-For this reason too, the value passed to any `GTPIEs` subclass in GTP-C v1 can be a dict with {IE name: IE value}, instead of a list of IE value.
+For this reason too, the value passed to any `GTPIEs` subclass in GTP-C v0 or v1 can be a dict with {IE name: IE value}, instead of a list of IE value.
 
 For the decoding step, there are similar parsing functions provided in each modules and dictionnaries providing every message classes, respectively:
 - `parse_PFCP(buf)` and `PFCPDispatcher` for the PFCP protocol
+- `parse_GTPv0(buf)` and `GTPv0Dispatcher` for the GTP-C v0 protocol
 - `parse_GTP(buf)` for the GTP-C v1 protocol
 
 Another subtlelity with GTP-C v1 is that `UpdatePDPCtxtReq` and `UpdatePDPCtxtResp` message structures differ in case they are received by an SGSN or by a GGSN.
