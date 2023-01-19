@@ -7,7 +7,7 @@ Have a look at the following topics:
 - how to use the [pycrate ASN.1 runtime](./Using-the-pycrate-asn1-runtime)
 - how to [translate and use CSN.1 definitions](./Using-the-pycrate-csn1-translator-and-runtime)
 - how to encode and decode [mobile NAS messages](./Mobile-nas-messages)
-- how to encode and decode [GTP-C](./Working-with-GTPC) version 2 signalling
+- how to encode and decode [GTP-C](./Working-with-GTPC) signalling
 - how to run the [pycrate mobile core network simulator](./Mobile-core-network-simulator)
 
 Some external resources related to pycrate can be found online too:
