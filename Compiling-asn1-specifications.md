@@ -84,6 +84,8 @@ In particular, the following general features are supported:
 The pycrate ASN.1 runtime supports the following encoders:
 - BER, CER and DER
 - PER aligned and unaligned
+- OER and COER
+- JER
 - ASN.1 textual value notation
 
 and the following features:
@@ -113,7 +115,7 @@ some more code to be supported. This is mostly why they are not supported, yet.
 
 On the runtime side:
 - XER and any XML-related features are not supported
-- OER, GSER and other encoding rules are not supported
+- GSER and other encoding rules are not supported
 - ECN is not supported either
 - some codecs for specific *String* types are not supported (mainly because Python does not 
   have support for them): TeletexString, VideotextString, GraphicString and GenericString,
