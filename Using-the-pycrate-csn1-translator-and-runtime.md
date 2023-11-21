@@ -2,7 +2,7 @@
 
 ## What is CSN.1
 CSN.1 is a notation used specifically to describe signaling messages' structures for 
-GPRS systems. Complete explanation on how it works are available on the
+GPRS and GMR-1 systems. Complete explanation on how it works are available on the
 [csn1.info](http://csn1.info/) web site. As CSN.1 seems not used anymore in new
 technologies, there is not so much litterature about it.
 
@@ -20,17 +20,22 @@ and decode buffers according to the structure described in the CSN.1 description
 
 The current code for handling CSN.1 (translation and runtime) is available in 
 [pycrate_csn1/](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1/).
-Python modules for handling specific CSN.1 objects are available in 
+Python modules for handling specific CSN.1 objects for GPRS signalling are available in 
 [pycrate_csn1dir/](https://github.com/p1sec/pycrate/blob/master/pycrate_csn1dir/).
+The modules for handling CSN.1 objects for GMR-1 signalling are available in 
+[pycrate_gmr1_csn1](https://github.com/P1sec/pycrate/tree/master/pycrate_gmr1_csn1/).
 
-All CSN.1 definitions have been extracted automatically from TS 44.018 (GSM/EDGE 
-Radio Resource Control protocol), TS 44.060 (GPRS RLC / MAC protocol) and TS 24.008 
-(2G / 3G core network protocols). Those definitions have been corrected syntaxically
-and also sometimes semantically in order to be processable (this is actually a fact
-that the CSN.1 specifications in the 3GPP documents contain many errors).
+For the GPRS technology, all CSN.1 definitions have been extracted automatically from 
+TS 44.018 (GSM/EDGE Radio Resource Control protocol), TS 44.060 (GPRS RLC / MAC protocol) 
+and TS 24.008 (2G / 3G core network protocols). For the GMR-1 technology, they have been 
+extracted from TS 101 376-4-8 (Mobile Radio Interface Layer 3), TS 101 376-4-12 
+(RLC/MAC protocol) and TS 101 376-4-13 (RRC protocol).
+Those definitions have been corrected syntaxically and also sometimes semantically in order 
+to be processable (this is actually a fact that the CSN.1 specifications in the 3GPP 
+and ETSI documents contain many errors).
 
 Then, they have been translated to Python thanks to the CSN.1 to Python translator
-(see below). All those Python modules are now available to encoding / decoding 
+(see below). All those Python modules are now available for encoding / decoding 
 values and buffers !
  
 
